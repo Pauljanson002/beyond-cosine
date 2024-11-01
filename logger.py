@@ -24,28 +24,48 @@ class Logger(metaclass=SingletonType):
         self._json_log = []
         self._json_log_path = None
         self._step = 0
-
     def init(
         self,
         project_name: str,
         experiment_name: str,
         log_dir: str,
         config: Optional[Dict[str, Any]] = None,
+        resume: bool = False,
     ):
         self._project_name = project_name
         self._experiment_name = experiment_name
         self._log_dir = Path(log_dir)
-        self._config = config or {}
+        self._config = vars(config) or {}
         self._step = 0  # Reset step counter
 
+        # Path for wandb ID
+        wandb_id_path = self._log_dir / "wandb_id.txt"
+        wandb_id = None
+
+        # Load existing wandb ID if resuming
+        if resume and wandb_id_path.exists():
+            with open(wandb_id_path, "r") as f:
+                wandb_id = f.read().strip()
+
         # Initialize wandb
+        if self._experiment_name == "test" or "no_wandb" in self._experiment_name:
+            wandb_mode = "disabled"
+        else:
+            wandb_mode = "offline"
         wandb.init(
             project=project_name,
             name=experiment_name,
             config=self._config,
-            mode="disabled",
+            mode=wandb_mode,
             dir=log_dir,
+            resume="allow" if wandb_id else None,
+            id=wandb_id,
         )
+
+        # Save the wandb ID for future resumption
+        if wandb.run.id:
+            with open(wandb_id_path, "w") as f:
+                f.write(wandb.run.id)
 
         # Initialize TensorBoard
         self._tb_writer = SummaryWriter(log_dir=str(self._log_dir / "tensorboard"))
@@ -56,8 +76,12 @@ class Logger(metaclass=SingletonType):
 
         # Dump config as JSON
         config_json_path = self._log_dir / f"{self._experiment_name}_config.json"
-        with open(config_json_path, "w") as f:
-            json.dump(vars(self._config), f, indent=2)
+        try:
+            with open(config_json_path, "w") as f:
+                json.dump(self._config, f, indent=2)
+        except Exception as e:
+            print(f"Failed to save config as JSON: {e}")
+            
 
     def log(self, data: Dict[str, Any], step: Optional[int] = None):
         if self._project_name is None:

@@ -1,0 +1,68 @@
+#!/bin/bash
+#SBATCH -A bif151
+#SBATCH -J mae_pretraining
+#SBATCH -o /lustre/orion/bif151/scratch/pauljanson002/projects/mae/output_dir/slurm/%x-%j.out
+#SBATCH -t 2:00:00
+#SBATCH -p batch
+#SBATCH -N 2
+#SBATCH --cpus-per-task 4
+#SBATCH --ntasks 16
+#SBATCH --mail-type BEGIN,END,FAIL  
+#SBATCH --mail-user pauljanson002@gmail.com
+
+# Exit immediately if a command exits with a non-zero status
+set -e
+source /lustre/orion/bif151/scratch/pauljanson002/projects/mae/bin/frontier/setup.sh
+export DATA_PATH="/lustre/orion/bif151/scratch/pauljanson002/data/imagenet/" 
+# export DATA_PATH="/home/${USER}/data/imagenette2"
+
+# Set variables for dynamic name generation
+prefix="baseline"
+model="mae_vit_B16"  # Replace with the actual model name variable if available
+task_id=0
+lr_scheduler="cosine"
+batch_size=256
+blr="1.5e-4"
+
+# Generate the name based on the parameters
+name="${prefix}_${model}_task${task_id}_sched${lr_scheduler}_bs${batch_size}_blr${blr}"
+
+output_dir="/lustre/orion/bif151/scratch/pauljanson002/projects/mae/output_dir/${name}"
+mkdir -p $output_dir
+resume=$(ls -t ${output_dir}/checkpoint-epoch_*_task_${task_id} | tail -n 1)
+
+export NCCL_SOCKET_FAMILY=AF_INET
+export MASTER_ADDR=$(hostname -i | awk '{print $1}')
+export MASTER_PORT=29400
+
+echo "Master node IP: $MASTER_ADDR"
+echo "Master port: $MASTER_PORT"
+echo "Number of nodes: $SLURM_JOB_NUM_NODES"
+
+echo "Running MAE pretraining script..."
+
+if [ -n "$resume" ]; then
+    echo "Resuming from checkpoint: $resume"
+    srun --cpu-bind=cores python main_pretrain.py \
+        --epochs=300 \
+        --blr=$blr \
+        --lr_scheduler=$lr_scheduler \
+        --batch_size=$batch_size \
+        --task_id=$task_id \
+        --warmup_epochs=40 \
+        --output_dir=$output_dir \
+        --num_workers=$SLURM_CPUS_PER_TASK \
+        --name=$name \
+        --resume=$resume
+else
+    srun --cpu-bind=cores python main_pretrain.py \
+        --epochs=300 \
+        --blr=$blr \
+        --lr_scheduler=$lr_scheduler \
+        --batch_size=$batch_size \
+        --task_id=$task_id \
+        --warmup_epochs=40 \
+        --output_dir=$output_dir \
+        --num_workers=$SLURM_CPUS_PER_TASK \
+        --name=$name
+fi

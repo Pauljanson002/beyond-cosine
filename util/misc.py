@@ -8,7 +8,7 @@
 # DeiT: https://github.com/facebookresearch/deit
 # BEiT: https://github.com/microsoft/unilm/tree/master/beit
 # --------------------------------------------------------
-
+import subprocess
 import builtins
 import datetime
 import os
@@ -18,6 +18,15 @@ from pathlib import Path
 
 import torch
 import torch.distributed as dist
+
+def get_free_port():
+    """Get a free port using socket"""
+    import socket
+    sock = socket.socket()
+    sock.bind(('', 0))
+    port = sock.getsockname()[1]
+    sock.close()
+    return port
 
 
 class SmoothedValue(object):
@@ -222,12 +231,26 @@ def is_main_process():
     return get_rank() == 0
 
 
-def save_on_master(*args, **kwargs):
+def save_on_master(state, ckpt_path, args):
     if is_main_process():
-        torch.save(*args, **kwargs)
+        # Define checkpoint path pattern
+        checkpoint_pattern = f"checkpoint-epoch_*_task_{args.task_id}"
+        
+        # Convert output directory to Path object if it's not already
+        output_dir = Path(args.output_dir)
+        
+        # Find existing checkpoints matching the pattern
+        for checkpoint_path in output_dir.glob(checkpoint_pattern):
+            print(f"Warning: Deleting previous checkpoint {checkpoint_path}")
+            os.remove(checkpoint_path)
+        
+        
+        # Save the checkpoint
+        torch.save(state, ckpt_path)
 
 
 def init_distributed_mode(args):
+    print("Initializing distributed")
     if args.dist_on_itp:
         args.rank = int(os.environ["OMPI_COMM_WORLD_RANK"])
         args.world_size = int(os.environ["OMPI_COMM_WORLD_SIZE"])
@@ -240,13 +263,30 @@ def init_distributed_mode(args):
         os.environ["RANK"] = str(args.rank)
         os.environ["WORLD_SIZE"] = str(args.world_size)
         # ["RANK", "WORLD_SIZE", "MASTER_ADDR", "MASTER_PORT", "LOCAL_RANK"]
+    elif "SLURM_PROCID" in os.environ:
+        print("Using SLURM distributed setup")
+        args.rank = int(os.environ["SLURM_PROCID"])
+        args.gpu = int(os.environ["SLURM_LOCALID"])
+        # Get SLURM job details
+        args.world_size = int(os.environ.get("SLURM_NTASKS", 1))
+        nodes = int(os.environ.get("SLURM_NNODES", 1))
+        gpus_per_node = int(os.environ.get("SLURM_GPUS_PER_NODE", torch.cuda.device_count()))
+        
+        print(f"MASTER_ADDR: {os.environ['MASTER_ADDR']}")
+        print(f"MASTER_PORT: {os.environ['MASTER_PORT']}")
+        print(f"WORLD_SIZE: {args.world_size}")
+        print(f"SLURM_GPUS_PER_NODE: {gpus_per_node}")
+        print(f"Number of nodes: {nodes}")
+        print(f"Rank: {args.rank}")
+        print(f"GPU: {args.gpu}")
+        args.dist_url = "env://"
+            
     elif "RANK" in os.environ and "WORLD_SIZE" in os.environ:
         args.rank = int(os.environ["RANK"])
+        if args.rank == 0:
+            print("using rannk world size")
         args.world_size = int(os.environ["WORLD_SIZE"])
         args.gpu = int(os.environ["LOCAL_RANK"])
-    elif "SLURM_PROCID" in os.environ:
-        args.rank = int(os.environ["SLURM_PROCID"])
-        args.gpu = args.rank % torch.cuda.device_count()
     else:
         print("Not using distributed mode")
         setup_for_distributed(is_master=True)  # hack
@@ -255,7 +295,7 @@ def init_distributed_mode(args):
 
     args.distributed = True
 
-    torch.cuda.set_device(args.gpu)
+    torch.cuda.set_device(torch.device(f'cuda:{args.gpu}'))
     args.dist_backend = "nccl"
     print(
         "| distributed init (rank {}): {}, gpu {}".format(
@@ -349,7 +389,7 @@ def save_model(args, epoch, model, model_without_ddp, optimizer, loss_scaler):
                 
             }
 
-            save_on_master(to_save, checkpoint_path)
+            save_on_master(to_save, checkpoint_path,args)
     else:
         client_state = {"epoch": epoch}
         model.save_checkpoint(
@@ -375,7 +415,7 @@ def save_model_before_annealing(
             "dataset": args.dataset,
             "task_id": args.task_id,
         }
-        save_on_master(to_save, checkpoint_path)
+        save_on_master(to_save, checkpoint_path,args)
     else:
         client_state = {"epoch": epoch}
         model.save_checkpoint(

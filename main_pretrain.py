@@ -17,7 +17,6 @@ import os
 import time
 from pathlib import Path
 
-from traitlets import Instance
 
 import torch
 import torch.backends.cudnn as cudnn
@@ -162,6 +161,7 @@ def get_args_parser():
     parser.add_argument("--lr_scheduler", default="cosine", type=str, help="scheduler (default: cosine)")
     parser.add_argument("--constant_ratio", default=0.8, type=float, help="constant ratio")
     parser.add_argument("--task_id", default=0, type=int, help="task id")
+    parser.add_argument("--name",default="",type=str , help="name of experiment")
     return parser
 
 
@@ -226,7 +226,7 @@ def main(args):
         # os.makedirs(args.log_dir, exist_ok=True)
         # log_writer = SummaryWriter(log_dir=args.log_dir)
         log_writer = logger.Logger()
-        log_writer.init("MAE_Continual_Learning", name, args.output_dir,args)
+        log_writer.init("MAE_Continual_Learning", args.name, args.output_dir,args)
     else:
         log_writer = None
 
@@ -300,7 +300,7 @@ def main(args):
             loss_scaler,
             args=args,
         )
-        if args.output_dir and (epoch % 20 == 0 or epoch + 1 == args.epochs):
+        if args.output_dir and (epoch % 15 == 0 or epoch + 1 == args.epochs):
             misc.save_model(
                 args=args,
                 model=model,
@@ -329,9 +329,7 @@ if __name__ == "__main__":
     args = get_args_parser()
     args = args.parse_args()
 
-    name = f"task_{args.task_id}_{args.model}_{args.lr_scheduler}_seed{args.seed}"
     args.annealed_checkpoint_dir = os.path.join(args.output_dir, "annealed_checkpoints")
-    args.output_dir = os.path.join(args.output_dir, name)
 
     if args.output_dir:
         Path(args.output_dir).mkdir(parents=True, exist_ok=True)

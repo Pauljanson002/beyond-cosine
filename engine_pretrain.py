@@ -93,11 +93,12 @@ def train_one_epoch(model: torch.nn.Module,
         metric_logger.update(lr=lr)
 
         loss_value_reduce = misc.all_reduce_mean(loss_value)
-        if epoch * len(data_loader) + data_iter_step == math.floor(args.constant_ratio * args.epochs * len(data_loader)):
-            if args.distributed:
-                misc.save_model_before_annealing(args,epoch,model,model.module,optimizer,loss_value_reduce)
-            else:
-                misc.save_model_before_annealing(args,epoch,model,model,optimizer,loss_value_reduce)
+        if args.lr_scheduler != 'cosine':
+            if epoch * len(data_loader) + data_iter_step == math.floor(args.constant_ratio * args.epochs * len(data_loader)):
+                if args.distributed:
+                    misc.save_model_before_annealing(args,epoch,model,model.module,optimizer,loss_value_reduce)
+                else:
+                    misc.save_model_before_annealing(args,epoch,model,model,optimizer,loss_value_reduce)
         if log_writer is not None and (data_iter_step + 1) % accum_iter == 0 and misc.get_rank() == 0:
             """ We use epoch_1000x as the x-axis in tensorboard.
             This calibrates different curves when batch size changes.
