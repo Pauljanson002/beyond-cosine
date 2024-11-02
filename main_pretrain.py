@@ -48,7 +48,7 @@ def signal_handler(signum, frame):
     global terminate_flag
     print(f"\nReceived signal {signum}. Starting graceful shutdown...")
     terminate_flag = True
-signal.signal(signal.SIGTERM, signal_handler)
+signal.signal(signal.SIGUSR1, signal_handler)
 
 def get_args_parser():
     parser = argparse.ArgumentParser("MAE pre-training", add_help=False)

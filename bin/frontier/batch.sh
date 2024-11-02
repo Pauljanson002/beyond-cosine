@@ -9,7 +9,7 @@
 #SBATCH --ntasks 16
 #SBATCH --mail-type BEGIN,END,FAIL  
 #SBATCH --mail-user pauljanson002@gmail.com
-#SBATCH --signal=B:SIGTERM@120 
+#SBATCH --signal=B:SIGUSR1@240 
 
 # Exit immediately if a command exits with a non-zero status
 set -e
@@ -18,13 +18,13 @@ export DATA_PATH="/lustre/orion/bif151/scratch/pauljanson002/data/imagenet/"
 # export DATA_PATH="/home/${USER}/data/imagenette2"
 
 # Set variables for dynamic name generation
-prefix="baseline"
+prefix="bl2"
 model="mae_vit_B16"  # Replace with the actual model name variable if available
 task_id=0
 lr_scheduler="cosine"
 batch_size=256
 blr="1.5e-4"
-
+epochs=300
 # Generate the name based on the parameters
 name="${prefix}_${model}_task${task_id}_sched${lr_scheduler}_bs${batch_size}_blr${blr}"
 
@@ -45,7 +45,7 @@ echo "Running MAE pretraining script..."
 if [ -n "$resume" ]; then
     echo "Resuming from checkpoint: $resume"
     srun --cpu-bind=cores python main_pretrain.py \
-        --epochs=300 \
+        --epochs=$epochs \
         --blr=$blr \
         --lr_scheduler=$lr_scheduler \
         --batch_size=$batch_size \
@@ -57,7 +57,7 @@ if [ -n "$resume" ]; then
         --resume=$resume
 else
     srun --cpu-bind=cores python main_pretrain.py \
-        --epochs=300 \
+        --epochs=$epochs \
         --blr=$blr \
         --lr_scheduler=$lr_scheduler \
         --batch_size=$batch_size \
