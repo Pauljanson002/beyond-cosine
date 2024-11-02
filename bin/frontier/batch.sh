@@ -9,6 +9,7 @@
 #SBATCH --ntasks 16
 #SBATCH --mail-type BEGIN,END,FAIL  
 #SBATCH --mail-user pauljanson002@gmail.com
+#SBATCH --signal=B:SIGTERM@120 
 
 # Exit immediately if a command exits with a non-zero status
 set -e

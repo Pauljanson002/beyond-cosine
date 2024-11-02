@@ -31,11 +31,24 @@ import timm.optim.optim_factory as optim_factory
 
 import util.misc as misc
 from util.misc import NativeScalerWithGradNormCount as NativeScaler
-
+import signal
+import sys
 import models_mae
 import logger
 from engine_pretrain import train_one_epoch
 from util.task_dataset_manager import get_task_dataset
+
+
+# Global flag to track if we need to terminate
+terminate_flag = False
+
+
+def signal_handler(signum, frame):
+    """Handle termination signal from SLURM"""
+    global terminate_flag
+    print(f"\nReceived signal {signum}. Starting graceful shutdown...")
+    terminate_flag = True
+signal.signal(signal.SIGTERM, signal_handler)
 
 def get_args_parser():
     parser = argparse.ArgumentParser("MAE pre-training", add_help=False)
@@ -289,6 +302,21 @@ def main(args):
     #         print(f"Could not find annealed checkpoint for task {task-1}. Starting from current model state.")
 
     for epoch in range(args.start_epoch, args.epochs):
+
+        if terminate_flag:
+            print("Performing graceful shutdown...")
+            # Save the model regardless of epoch number when terminating
+            if args.output_dir:
+                misc.save_model(
+                    args=args,
+                    model=model,
+                    model_without_ddp=model_without_ddp,
+                    optimizer=optimizer,
+                    loss_scaler=loss_scaler,
+                    epoch=epoch - 1,  # Save the last completed epoch
+                )
+            break
+
         if args.distributed:
             data_loader_train.sampler.set_epoch(epoch)
         train_stats = train_one_epoch(
@@ -300,7 +328,7 @@ def main(args):
             loss_scaler,
             args=args,
         )
-        if args.output_dir and (epoch % 15 == 0 or epoch + 1 == args.epochs):
+        if args.output_dir and (epoch % 10 == 0 or epoch + 1 == args.epochs):
             misc.save_model(
                 args=args,
                 model=model,
@@ -309,6 +337,7 @@ def main(args):
                 loss_scaler=loss_scaler,
                 epoch=epoch,
             )
+
         log_stats = {
             **{f"Dataset:{args.dataset}:train_{k}": v for k, v in train_stats.items()},
             "epoch": epoch,
@@ -320,6 +349,8 @@ def main(args):
     if args.output_dir and misc.is_main_process():
         if log_writer is not None:
             log_writer.finish()
+        if terminate_flag:
+            print("Graceful shutdown completed.")
         # with open(
         #     os.path.join(args.output_dir, f"task_{args.dataset}_log.txt"), mode="w", encoding="utf-8"
         # ) as f:

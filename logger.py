@@ -30,7 +30,6 @@ class Logger(metaclass=SingletonType):
         experiment_name: str,
         log_dir: str,
         config: Optional[Dict[str, Any]] = None,
-        resume: bool = False,
     ):
         self._project_name = project_name
         self._experiment_name = experiment_name
@@ -43,7 +42,7 @@ class Logger(metaclass=SingletonType):
         wandb_id = None
 
         # Load existing wandb ID if resuming
-        if resume and wandb_id_path.exists():
+        if wandb_id_path.exists():
             with open(wandb_id_path, "r") as f:
                 wandb_id = f.read().strip()
 
@@ -58,7 +57,7 @@ class Logger(metaclass=SingletonType):
             config=self._config,
             mode=wandb_mode,
             dir=log_dir,
-            resume="allow" if wandb_id else None,
+            resume="must" if wandb_id else None,
             id=wandb_id,
         )
 
@@ -74,6 +73,17 @@ class Logger(metaclass=SingletonType):
         self._json_log = []
         self._json_log_path = self._log_dir / f"{experiment_name}_log.json"
 
+        # Load existing JSON log if resuming
+        if config.resume and self._json_log_path.exists():
+            try:
+                with open(self._json_log_path, "r") as f:
+                    self._json_log = json.load(f)
+                    # Update step to last logged step
+                    if self._json_log:
+                        self._step = max(entry["step"] for entry in self._json_log) + 1
+            except json.JSONDecodeError:
+                print("Warning: Could not load existing JSON log")
+
         # Dump config as JSON
         config_json_path = self._log_dir / f"{self._experiment_name}_config.json"
         try:
@@ -81,7 +91,6 @@ class Logger(metaclass=SingletonType):
                 json.dump(self._config, f, indent=2)
         except Exception as e:
             print(f"Failed to save config as JSON: {e}")
-            
 
     def log(self, data: Dict[str, Any], step: Optional[int] = None):
         if self._project_name is None:
@@ -91,7 +100,7 @@ class Logger(metaclass=SingletonType):
         current_step = step if step is not None else self._step
 
         # Log to wandb
-        wandb.log(data)
+        wandb.log(data,step=current_step)
 
         # Log to TensorBoard
         for key, value in data.items():
@@ -107,7 +116,7 @@ class Logger(metaclass=SingletonType):
 
     def save_json_log(self):
         if self._json_log_path:
-            with open(self._json_log_path, "w") as f:
+            with open(self._json_log_path, "a+") as f:
                 json.dump(self._json_log, f, indent=2)
 
     def finish(self):

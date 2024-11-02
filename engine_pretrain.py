@@ -24,14 +24,20 @@ if misc.get_rank() == 0:
 else:
     log_writer = None
 
-def train_one_epoch(model: torch.nn.Module,
-                    data_loader: Iterable, optimizer: torch.optim.Optimizer,
-                    device: torch.device, epoch: int, loss_scaler,
-                    args=None):
+
+def train_one_epoch(
+    model: torch.nn.Module,
+    data_loader: Iterable,
+    optimizer: torch.optim.Optimizer,
+    device: torch.device,
+    epoch: int,
+    loss_scaler,
+    args=None,
+):
     model.train(True)
     metric_logger = misc.MetricLogger(delimiter="  ")
-    metric_logger.add_meter('lr', misc.SmoothedValue(window_size=1, fmt='{value:.6f}'))
-    header = 'Epoch: [{}]'.format(epoch)
+    metric_logger.add_meter("lr", misc.SmoothedValue(window_size=1, fmt="{value:.6f}"))
+    header = "Epoch: [{}]".format(epoch)
     print_freq = 20
 
     accum_iter = args.accum_iter
@@ -39,14 +45,18 @@ def train_one_epoch(model: torch.nn.Module,
     optimizer.zero_grad()
 
     if log_writer is not None:
-        print('log_dir: {}'.format(args.log_dir))
+        print("log_dir: {}".format(args.log_dir))
 
-    for data_iter_step, (samples, _) in enumerate(metric_logger.log_every(data_loader, print_freq, header)):
+    for data_iter_step, (samples, _) in enumerate(
+        metric_logger.log_every(data_loader, print_freq, header)
+    ):
         # we use a per iteration (instead of per epoch) lr scheduler
         if data_iter_step % accum_iter == 0:
             # lr_sched.adjust_learning_rate(optimizer, data_iter_step / len(data_loader) + epoch, args)
-            if args.lr_scheduler == 'cosine':
-                lr = lr_sched.adjust_learning_rate(optimizer, data_iter_step / len(data_loader) + epoch, args)
+            if args.lr_scheduler == "cosine":
+                lr = lr_sched.adjust_learning_rate(
+                    optimizer, data_iter_step / len(data_loader) + epoch, args
+                )
             elif args.lr_scheduler == "inverse_sqrt_infinite":
                 lr = lr_sched.adjust_learning_rate_2(
                     optimizer,
@@ -70,7 +80,7 @@ def train_one_epoch(model: torch.nn.Module,
 
         samples = samples.to(device, non_blocking=True)
 
-        with torch.cuda.amp.autocast():
+        with torch.amp.autocast("cuda"):
             loss, _, _ = model(samples, mask_ratio=args.mask_ratio)
 
         loss_value = loss.item()
@@ -80,8 +90,12 @@ def train_one_epoch(model: torch.nn.Module,
             sys.exit(1)
 
         loss /= accum_iter
-        loss_scaler(loss, optimizer, parameters=model.parameters(),
-                    update_grad=(data_iter_step + 1) % accum_iter == 0)
+        loss_scaler(
+            loss,
+            optimizer,
+            parameters=model.parameters(),
+            update_grad=(data_iter_step + 1) % accum_iter == 0,
+        )
         if (data_iter_step + 1) % accum_iter == 0:
             optimizer.zero_grad()
 
@@ -93,24 +107,36 @@ def train_one_epoch(model: torch.nn.Module,
         metric_logger.update(lr=lr)
 
         loss_value_reduce = misc.all_reduce_mean(loss_value)
-        if args.lr_scheduler != 'cosine':
-            if epoch * len(data_loader) + data_iter_step == math.floor(args.constant_ratio * args.epochs * len(data_loader)):
+        if args.lr_scheduler != "cosine":
+            if epoch * len(data_loader) + data_iter_step == math.floor(
+                args.constant_ratio * args.epochs * len(data_loader)
+            ):
                 if args.distributed:
-                    misc.save_model_before_annealing(args,epoch,model,model.module,optimizer,loss_value_reduce)
+                    misc.save_model_before_annealing(
+                        args, epoch, model, model.module, optimizer, loss_value_reduce
+                    )
                 else:
-                    misc.save_model_before_annealing(args,epoch,model,model,optimizer,loss_value_reduce)
-        if log_writer is not None and (data_iter_step + 1) % accum_iter == 0 and misc.get_rank() == 0:
-            """ We use epoch_1000x as the x-axis in tensorboard.
+                    misc.save_model_before_annealing(
+                        args, epoch, model, model, optimizer, loss_value_reduce
+                    )
+        if (
+            log_writer is not None
+            and (data_iter_step + 1) % accum_iter == 0
+            and misc.get_rank() == 0
+        ):
+            """We use epoch_1000x as the x-axis in tensorboard.
             This calibrates different curves when batch size changes.
             """
             epoch_1000x = int((data_iter_step / len(data_loader) + epoch) * 1000)
-            log_writer.log({
-                "train_loss": loss_value_reduce,
-                "lr": lr,
-                "epoch_1000x": epoch_1000x,
-                "iteration": data_iter_step,
-                "epoch": epoch
-            })
+            log_writer.log(
+                {
+                    "train_loss": loss_value_reduce,
+                    "lr": lr,
+                    "epoch_1000x": epoch_1000x,
+                    "iteration": data_iter_step,
+                    "epoch": epoch,
+                }
+            )
 
     # gather the stats from all processes
     metric_logger.synchronize_between_processes()

@@ -317,7 +317,7 @@ class NativeScalerWithGradNormCount:
     state_dict_key = "amp_scaler"
 
     def __init__(self):
-        self._scaler = torch.cuda.amp.GradScaler()
+        self._scaler = torch.amp.GradScaler("cuda")
 
     def __call__(
         self,
@@ -474,3 +474,5 @@ def all_reduce_mean(x):
         return x_reduce.item()
     else:
         return x
+
+
