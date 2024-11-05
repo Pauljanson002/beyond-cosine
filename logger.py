@@ -74,13 +74,13 @@ class Logger(metaclass=SingletonType):
         self._json_log_path = self._log_dir / f"{experiment_name}_log.json"
 
         # Load existing JSON log if resuming
-        if config.resume and self._json_log_path.exists():
+        if self._json_log_path.exists():
             try:
                 with open(self._json_log_path, "r") as f:
                     self._json_log = json.load(f)
                     # Update step to last logged step
                     if self._json_log:
-                        self._step = max(entry["step"] for entry in self._json_log) + 1
+                        self._step = self._json_log[-1]["step"] + 1
             except json.JSONDecodeError:
                 print("Warning: Could not load existing JSON log")
 
@@ -116,7 +116,7 @@ class Logger(metaclass=SingletonType):
 
     def save_json_log(self):
         if self._json_log_path:
-            with open(self._json_log_path, "a+") as f:
+            with open(self._json_log_path, "w") as f:
                 json.dump(self._json_log, f, indent=2)
 
     def finish(self):

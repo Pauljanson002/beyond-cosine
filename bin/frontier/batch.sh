@@ -2,6 +2,7 @@
 #SBATCH -A bif151
 #SBATCH -J mae_pretraining
 #SBATCH -o /lustre/orion/bif151/scratch/pauljanson002/projects/mae/output_dir/slurm/%x-%j.out
+#SBATCH -e /lustre/orion/bif151/scratch/pauljanson002/projects/mae/output_dir/slurm/%x-%j.err
 #SBATCH -t 2:00:00
 #SBATCH -p batch
 #SBATCH -N 2
@@ -9,7 +10,7 @@
 #SBATCH --ntasks 16
 #SBATCH --mail-type BEGIN,END,FAIL  
 #SBATCH --mail-user pauljanson002@gmail.com
-#SBATCH --signal=B:SIGUSR1@240 
+#SBATCH --signal=SIGUSR1@240 
 
 # Exit immediately if a command exits with a non-zero status
 set -e
