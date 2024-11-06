@@ -2,7 +2,7 @@ import torch
 from torch.utils.data import ConcatDataset, Subset
 from torchvision import datasets, transforms
 import random
-from util.task_datasets import imagenet_train, imagenet_val,cifar10_train
+from util.task_datasets import imagenet_train, imagenet_val,cifar10_train,places2_train
 
 def reduce_dataset(dataset, reduction_factor):
     size = len(dataset)
@@ -20,7 +20,7 @@ def get_task_dataset(task_number):
     # List of datasets
     dataset_classes = [
         imagenet_train,
-        imagenet_val
+        places2_train,
     ]
 
     if task_number < 0 or task_number >= len(dataset_classes):

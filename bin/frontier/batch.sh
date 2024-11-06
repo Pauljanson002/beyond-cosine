@@ -15,13 +15,13 @@
 # Exit immediately if a command exits with a non-zero status
 set -e
 source /lustre/orion/bif151/scratch/pauljanson002/projects/mae/bin/frontier/setup.sh
-export DATA_PATH="/lustre/orion/bif151/scratch/pauljanson002/data/imagenet/" 
+export DATA_PATH="/lustre/orion/bif151/scratch/pauljanson002/data/" 
 # export DATA_PATH="/home/${USER}/data/imagenette2"
 
 # Set variables for dynamic name generation
 prefix="bl2"
 model="mae_vit_B16"  # Replace with the actual model name variable if available
-task_id=0
+task_id=1
 lr_scheduler="cosine"
 batch_size=256
 blr="1.5e-4"
@@ -57,6 +57,12 @@ if [ -n "$resume" ]; then
         --name=$name \
         --resume=$resume
 else
+    
+    old_task_id=$((task_id - 1))
+    old_name="${prefix}_${model}_task${old_task_id}_sched${lr_scheduler}_bs${batch_size}_blr${blr}"
+    old_output_dir="/lustre/orion/bif151/scratch/pauljanson002/projects/mae/output_dir/${old_name}"
+    old_resume=$(ls -t ${old_output_dir}/annealed_checkpoints/checkpoint-before-annealing_task_${old_task_id} | tail -n 1)
+    echo "Starting from old checkpoint: $old_resume"
     srun --cpu-bind=cores python main_pretrain.py \
         --epochs=$epochs \
         --blr=$blr \
@@ -66,5 +72,6 @@ else
         --warmup_epochs=40 \
         --output_dir=$output_dir \
         --num_workers=$SLURM_CPUS_PER_TASK \
-        --name=$name
+        --name=$name \
+        --resume=$old_resume
 fi
