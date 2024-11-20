@@ -26,7 +26,7 @@ epochs=2
 
 if [ -n "$resume" ]; then
     echo "Resuming from checkpoint: $resume"
-    python main_pretrain.py \
+    srun python main_pretrain.py \
         --epochs=$epochs \
         --blr=$blr \
         --lr_scheduler=$lr_scheduler \
@@ -38,7 +38,7 @@ if [ -n "$resume" ]; then
         --name=$name \
         --resume=$resume
 else
-    python main_pretrain.py \
+    srun python main_pretrain.py \
         --epochs=$epochs \
         --blr=$blr \
         --lr_scheduler=$lr_scheduler \

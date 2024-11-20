@@ -80,6 +80,8 @@ class SmoothedValue(object):
 
     @property
     def value(self):
+        if len(self.deque) == 0:
+            return 0.0
         return self.deque[-1]
 
     def __str__(self):
@@ -372,7 +374,7 @@ def get_grad_norm_(parameters, norm_type: float = 2.0) -> torch.Tensor:
     return total_norm
 
 
-def save_model(args, epoch, model, model_without_ddp, optimizer, loss_scaler):
+def save_model(args, epoch, model, model_without_ddp, optimizer, loss_scaler,data_iter=0):
     output_dir = Path(args.output_dir)
     epoch_name = str(epoch)
     if loss_scaler is not None:
@@ -382,9 +384,9 @@ def save_model(args, epoch, model, model_without_ddp, optimizer, loss_scaler):
                 "model": model_without_ddp.state_dict(),
                 "optimizer": optimizer.state_dict(),
                 "epoch": epoch,
+                "data_iter": data_iter,
                 "scaler": loss_scaler.state_dict(),
                 "args": args,
-                "dataset": args.dataset,
                 "task_id" : args.task_id
                 
             }
@@ -394,7 +396,7 @@ def save_model(args, epoch, model, model_without_ddp, optimizer, loss_scaler):
         client_state = {"epoch": epoch}
         model.save_checkpoint(
             save_dir=args.output_dir,
-            tag=f"checkpoint-epoch{epoch_name}_task{args.dataset}",
+            tag=f"checkpoint-epoch{epoch_name}_task{args.task_id}",
             client_state=client_state,
         )
 
@@ -411,6 +413,7 @@ def save_model_before_annealing(
             "model": model_without_ddp.state_dict(),
             "optimizer": optimizer.state_dict(),
             "epoch": epoch,
+            "data_iter": 0,
             "args": args,
             "dataset": args.dataset,
             "task_id": args.task_id,
@@ -445,6 +448,9 @@ def load_model(args, model_without_ddp, optimizer, loss_scaler):
             if "annealing" not in args.resume:
                 optimizer.load_state_dict(checkpoint["optimizer"])
                 args.start_epoch = checkpoint["epoch"] + 1
+                args.start_data_iter = checkpoint.get("data_iter", 0) + 1
+                print("args.start_epoch", args.start_epoch)
+                print("args.start_data_iter", args.start_data_iter)
                 if "scaler" in checkpoint:
                     loss_scaler.load_state_dict(checkpoint["scaler"])
                 print("With optim & sched!")

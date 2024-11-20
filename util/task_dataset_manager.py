@@ -2,7 +2,8 @@ import torch
 from torch.utils.data import ConcatDataset, Subset
 from torchvision import datasets, transforms
 import random
-from util.task_datasets import imagenet_train, imagenet_val,cifar10_train,places2_train
+from util.task_datasets import imagenet_train, imagenet_val,cifar10_train,places2_train,places2_val
+from typing import Dict, Tuple, Union
 
 def reduce_dataset(dataset, reduction_factor):
     size = len(dataset)
@@ -37,8 +38,8 @@ def get_task_dataset(task_number):
             loaded_datasets.append(dataset)  # Keep the main task dataset at full size
         else:
             reduced_dataset = reduce_dataset(
-                dataset, 0.2
-            )  # Reduce previous datasets to 20%
+                dataset, 0.05
+            )  # Reduce previous datasets to 5%
             loaded_datasets.append(reduced_dataset)
 
     if len(loaded_datasets) == 1:
@@ -47,8 +48,21 @@ def get_task_dataset(task_number):
         ds= ConcatDataset(loaded_datasets)
         print(f"  Combined dataset size: {len(ds)}")
         sizes = [len(d) for d in ds.datasets]
+        try:
+            names_of_datasets = [d.__class__.__name__ for d in ds.datasets]
+            print(f"  Dataset names: {names_of_datasets}")
+        except:
+            print("Unable to get dataset names")
         print(f"  Individual dataset sizes: {sizes}")
         return ds
+    
+def get_finetune_dataset(task_number: int) -> Union[Tuple[datasets.ImageFolder, datasets.ImageFolder], Tuple[Subset, Subset]]:
+    if task_number == 0:
+        return imagenet_train(), imagenet_val()
+    elif task_number == 1:
+        return places2_train(), places2_val()
+    else:
+        raise ValueError(f"Task number {task_number} is not supported")
 
 # Example usage
 if __name__ == "__main__":
@@ -61,4 +75,3 @@ if __name__ == "__main__":
             print(f"  Individual dataset sizes: {sizes}")
         else:
             print(f"  Dataset size: {len(dataset)}")
-        print()

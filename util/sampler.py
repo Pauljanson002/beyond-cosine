@@ -6,7 +6,9 @@ import random
 import numpy as np
 from itertools import cycle
 import math
-
+import sys
+import os
+sys.path.append(os.getcwd())
 class ContinualSampler(torch.utils.data.Sampler):
     def __init__(self, dataset):
         if not isinstance(dataset, ConcatDataset):
@@ -77,6 +79,7 @@ class DistributedContinualSampler(torch.utils.data.Sampler):
 
         self.task_id = len(dataset.datasets) - 1
         self.n_tasks = len(dataset.datasets)
+        #TODO Check if this is correct
         self.cumulative_sizes = dataset.cumulative_sizes
 
         self.task_samples = []
@@ -97,10 +100,8 @@ class DistributedContinualSampler(torch.utils.data.Sampler):
                     )
                 )
 
-        self.num_samples = (
-            len(self.task_samples) * 2 if self.task_id > 0 else len(self.task_samples)
-        )
-        self.total_size = self.num_samples * self.num_replicas
+        self.num_samples = math.ceil(len(self.task_samples) / self.num_replicas) * 2
+        self.total_size = self.num_samples
         self.num_task_samples = math.ceil(len(self.task_samples) / self.num_replicas)
         self.num_prev_samples = (
             math.ceil(len(self.previous_samples) / self.num_replicas)
@@ -130,7 +131,7 @@ class DistributedContinualSampler(torch.utils.data.Sampler):
         prev_cycle = cycle(prev_indices) if self.task_id > 0 else None
 
         indices = []
-        for _ in range(self.num_samples):
+        for _ in range(self.num_samples // 2):
             indices.append(self.task_samples[next(task_cycle)])
             if self.task_id > 0:
                 indices.append(self.previous_samples[next(prev_cycle)])
@@ -146,22 +147,22 @@ class DistributedContinualSampler(torch.utils.data.Sampler):
 
 # Example usage
 if __name__ == "__main__":
-    import sys
-    sys.path.append("/home/paulj/projects/aml/mae/")
     from torch.utils.data import DataLoader
     from task_dataset_manager import get_task_dataset
     import torch.distributed as dist
 
     dataset= get_task_dataset(1)
-    sampler = ContinualSampler(dataset)
-    dataloader = DataLoader(dataset, batch_size=4, sampler=sampler)
+    # sampler = ContinualSampler(dataset)
+    # dataloader = DataLoader(dataset, batch_size=4096, sampler=sampler)
 
-    # dist.init_process_group(backend="gloo")
+    dist.init_process_group(backend="gloo")
 
-    # distributed_sampler = DistributedContinualSampler(dataset)
+    distributed_sampler = DistributedContinualSampler(dataset)
 
-    # world_size = dist.get_world_size()
-    # rank = dist.get_rank()
+    world_size = dist.get_world_size()
+    rank = dist.get_rank()
+    
+    dataloader = DataLoader(dataset, batch_size=4096, sampler=distributed_sampler)
 
     print(f"Task {1}:")
     print(f"  Combined dataset size: {len(dataset)}")
@@ -172,7 +173,6 @@ if __name__ == "__main__":
     previous_task_samples = 0
 
     # print(f"Rank {rank} of {world_size}")
-
     for i, (data, target) in enumerate(dataloader):
         if i >= 5:  # Check first 5 batches
             break

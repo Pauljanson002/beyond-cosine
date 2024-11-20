@@ -11,18 +11,19 @@
 import math
 import sys
 from typing import Iterable
-
 import torch
 
 import util.misc as misc
 import util.lr_sched as lr_sched
 import logger
 import util.misc as misc
-
+from util.signal_handling import signal_handler
 if misc.get_rank() == 0:
     log_writer = logger.Logger()
 else:
     log_writer = None
+
+
 
 
 def train_one_epoch(
@@ -137,8 +138,14 @@ def train_one_epoch(
                     "epoch": epoch,
                 }
             )
+        if signal_handler.should_terminate():
+            print("Received signal to terminate: exiting before completing epoch")
+            break
+        
 
     # gather the stats from all processes
     metric_logger.synchronize_between_processes()
     print("Averaged stats:", metric_logger)
-    return {k: meter.global_avg for k, meter in metric_logger.meters.items()}
+    out_dict =  {k: meter.global_avg for k, meter in metric_logger.meters.items()}
+    out_dict["data_iter_step"] = data_iter_step
+    return out_dict

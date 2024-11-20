@@ -1,8 +1,8 @@
 #!/bin/bash
 #SBATCH -A bif151
 #SBATCH -J mae_pretraining
-#SBATCH -o /lustre/orion/bif151/scratch/pauljanson002/projects/mae/output_dir/slurm/%x-%j.out
-#SBATCH -e /lustre/orion/bif151/scratch/pauljanson002/projects/mae/output_dir/slurm/%x-%j.err
+#SBATCH -o /lustre/orion/bif151/scratch/pauljanson002/slurm/%j.out
+#SBATCH -e /lustre/orion/bif151/scratch/pauljanson002/slurm/%j.err
 #SBATCH -t 2:00:00
 #SBATCH -p batch
 #SBATCH -N 2
@@ -10,7 +10,7 @@
 #SBATCH --ntasks 16
 #SBATCH --mail-type BEGIN,END,FAIL  
 #SBATCH --mail-user pauljanson002@gmail.com
-#SBATCH --signal=SIGUSR1@240 
+#SBATCH --signal=SIGUSR1@600 
 
 # Exit immediately if a command exits with a non-zero status
 set -e
@@ -19,10 +19,27 @@ export DATA_PATH="/lustre/orion/bif151/scratch/pauljanson002/data/"
 # export DATA_PATH="/home/${USER}/data/imagenette2"
 
 # Set variables for dynamic name generation
-prefix="bl2"
+prefix=$1
+
+# Scheduler selection logic based on prefix
+if [ "$prefix" == "bl2" ]; then
+    echo "Using cosine scheduler"
+    lr_scheduler="cosine"
+elif [ "$prefix" == "inf_cos" ]; then
+    echo "Using cosine cooldown scheduler"
+    lr_scheduler="cosine_cooldown_infinite"
+elif [ "$prefix" == "inf_sqrt" ]; then
+    echo "Using inverse square root scheduler"
+    lr_scheduler="inverse_sqrt_infinite"
+else
+    echo $prefix
+    echo "Unknown prefix. Exiting."
+    exit 1
+fi
+
 model="mae_vit_B16"  # Replace with the actual model name variable if available
 task_id=1
-lr_scheduler="cosine"
+# lr_scheduler="cosine"
 batch_size=256
 blr="1.5e-4"
 epochs=300

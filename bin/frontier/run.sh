@@ -1,8 +1,61 @@
 #!/bin/bash
-
-export DATA_PATH="/lustre/orion/bif151/scratch/pauljanson002/data/imagenet/" 
+set -e
+export DATA_PATH="/lustre/orion/bif151/scratch/pauljanson002/data/" 
 # export DATA_PATH="/home/${USER}/data/imagenette2"
 output_dir="/lustre/orion/bif151/scratch/pauljanson002/projects/mae/output_dir/annealed_checkpoints"
 
 
-python main_pretrain.py --epochs=1 --lr_scheduler="cosine" --batch_size=512 --task_id=0
+prefix="bl2"
+model="mae_vit_B16"  # Replace with the actual model name variable if available
+task_id=1
+lr_scheduler="cosine"
+batch_size=512
+blr="1.5e-4"
+epochs=300
+# Generate the name based on the parameters
+name="${prefix}_${model}_task${task_id}_sched${lr_scheduler}_bs${batch_size}_blr${blr}"
+
+output_dir="/lustre/orion/bif151/scratch/pauljanson002/projects/mae/output_dir/${name}"
+mkdir -p $output_dir
+resume=$(ls -t ${output_dir}/checkpoint-epoch_*_task_${task_id} | tail -n 1)
+
+export NCCL_SOCKET_FAMILY=AF_INET
+export MASTER_ADDR=$(hostname -i | awk '{print $1}')
+export MASTER_PORT=29400
+
+echo "Master node IP: $MASTER_ADDR"
+echo "Master port: $MASTER_PORT"
+echo "Number of nodes: $SLURM_JOB_NUM_NODES"
+
+echo "Running MAE pretraining script..."
+
+if [ -n "$resume" ]; then
+    echo "Resuming from checkpoint: $resume"
+    srun --pty python main_pretrain.py \
+        --epochs=$epochs \
+        --blr=$blr \
+        --lr_scheduler=$lr_scheduler \
+        --batch_size=$batch_size \
+        --task_id=$task_id \
+        --warmup_epochs=40 \
+        --output_dir=$output_dir \
+        --name=$name \
+        --resume=$resume
+else
+    
+    old_task_id=$((task_id - 1))
+    old_name="${prefix}_${model}_task${old_task_id}_sched${lr_scheduler}_bs${batch_size}_blr${blr}"
+    old_output_dir="/lustre/orion/bif151/scratch/pauljanson002/projects/mae/output_dir/${old_name}"
+    old_resume=$(ls -t ${old_output_dir}/annealed_checkpoints/checkpoint-before-annealing_task_${old_task_id} | tail -n 1)
+    echo "Starting from old checkpoint: $old_resume"
+    srun --pty python main_pretrain.py \
+        --epochs=$epochs \
+        --blr=$blr \
+        --lr_scheduler=$lr_scheduler \
+        --batch_size=$batch_size \
+        --task_id=$task_id \
+        --warmup_epochs=40 \
+        --output_dir=$output_dir \
+        --name=$name \
+        --resume=$old_resume
+fi
