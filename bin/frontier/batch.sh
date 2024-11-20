@@ -6,9 +6,9 @@
 #SBATCH -t 2:00:00
 #SBATCH -p batch
 #SBATCH -N 2
-#SBATCH --cpus-per-task 4
+#SBATCH --cpus-per-task 7
 #SBATCH --ntasks 16
-#SBATCH --mail-type BEGIN,END,FAIL  
+#SBATCH --mail-type BEGIN,END,FAIL 
 #SBATCH --mail-user pauljanson002@gmail.com
 #SBATCH --signal=SIGUSR1@600 
 
@@ -42,7 +42,7 @@ task_id=1
 # lr_scheduler="cosine"
 batch_size=256
 blr="1.5e-4"
-epochs=300
+epochs=150
 # Generate the name based on the parameters
 name="${prefix}_${model}_task${task_id}_sched${lr_scheduler}_bs${batch_size}_blr${blr}"
 
@@ -74,7 +74,6 @@ if [ -n "$resume" ]; then
         --name=$name \
         --resume=$resume
 else
-    
     old_task_id=$((task_id - 1))
     old_name="${prefix}_${model}_task${old_task_id}_sched${lr_scheduler}_bs${batch_size}_blr${blr}"
     old_output_dir="/lustre/orion/bif151/scratch/pauljanson002/projects/mae/output_dir/${old_name}"

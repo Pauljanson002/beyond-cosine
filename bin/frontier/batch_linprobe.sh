@@ -5,9 +5,9 @@
 #SBATCH -e /lustre/orion/bif151/scratch/pauljanson002/slurm/%j.err
 #SBATCH -t 2:00:00
 #SBATCH -p batch
-#SBATCH -N 8
-#SBATCH --cpus-per-task 4
-#SBATCH --ntasks 64
+#SBATCH -N 2
+#SBATCH --cpus-per-task 7
+#SBATCH --ntasks 16
 #SBATCH --mail-type BEGIN,END,FAIL  
 #SBATCH --mail-user pauljanson002@gmail.com
 #SBATCH --signal=SIGUSR1@600 
@@ -39,8 +39,8 @@ prefix="${orig_prefix}_linprobe"
 model="mae_vit_B16" # Replace with the actual model name variable if available
 finetune_model="vit_base_patch16"
 task_id=0
-orig_batch_size=64
-batch_size=64
+orig_batch_size=256
+batch_size=256
 blr=0.1
 orig_blr="1.5e-4"
 epochs=90
@@ -84,7 +84,7 @@ if [ -n "$resume" ]; then
         --name=$name \
         --finetune=$finetune \
         --resume=$resume \
-        --num_workers=4
+        --num_workers=$SLURM_CPUS_PER_TASK
 else
     echo "Starting from scratch"
     srun python main_linprobe.py \
@@ -95,5 +95,5 @@ else
         --output_dir=$output_dir \
         --name=$name \
         --finetune=$finetune \
-        --num_workers=4
+        --num_workers=$SLURM_CPUS_PER_TASK
 fi

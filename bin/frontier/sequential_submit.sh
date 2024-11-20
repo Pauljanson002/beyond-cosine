@@ -1,6 +1,6 @@
 # Define job script and number of tasks
-JOB_SCRIPT="/lustre/orion/bif151/scratch/pauljanson002/projects/mae/bin/frontier/batch.sh"
-ARRAY_SIZE=10  # Number of tasks
+JOB_SCRIPT="/lustre/orion/bif151/scratch/pauljanson002/projects/mae/bin/frontier/batch_linprobe.sh"
+ARRAY_SIZE=5  # Number of tasks
 # Convert comma-separated string to array
 prefixes=("inf_sqrt" "inf_cos" "bl2")
 
