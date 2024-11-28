@@ -22,13 +22,13 @@ export DATA_PATH="/lustre/orion/bif151/scratch/pauljanson002/data/"
 prefix=$1
 
 # Scheduler selection logic based on prefix
-if [ "$prefix" == "bl2" ]; then
+if [[ "$prefix" == *"bl2"* ]]; then
     echo "Using cosine scheduler"
     lr_scheduler="cosine"
-elif [ "$prefix" == "inf_cos" ]; then
+elif [[ "$prefix" == *"inf_cos"* ]]; then
     echo "Using cosine cooldown scheduler"
     lr_scheduler="cosine_cooldown_infinite"
-elif [ "$prefix" == "inf_sqrt" ]; then
+elif [[ "$prefix" == *"inf_sqrt"* ]]; then
     echo "Using inverse square root scheduler"
     lr_scheduler="inverse_sqrt_infinite"
 else
@@ -38,13 +38,16 @@ else
 fi
 
 model="mae_vit_B16"  # Replace with the actual model name variable if available
-task_id=1
+task_id=0
 # lr_scheduler="cosine"
+cooldown_ratio=$2
+constant_lr_ratio=$3
 batch_size=256
 blr="1.5e-4"
-epochs=150
+epochs=300
+
 # Generate the name based on the parameters
-name="${prefix}_${model}_task${task_id}_sched${lr_scheduler}_bs${batch_size}_blr${blr}"
+name="${prefix}_${model}_task${task_id}_sched${lr_scheduler}_bs${batch_size}_blr${blr}_clrr${constant_lr_ratio}_cdr${cooldown_ratio}"
 
 output_dir="/lustre/orion/bif151/scratch/pauljanson002/projects/mae/output_dir/${name}"
 mkdir -p $output_dir
@@ -71,23 +74,43 @@ if [ -n "$resume" ]; then
         --warmup_epochs=40 \
         --output_dir=$output_dir \
         --num_workers=$SLURM_CPUS_PER_TASK \
+        --cooldown_ratio=$cooldown_ratio \
+        --constant_lr_ratio=$constant_lr_ratio \
         --name=$name \
         --resume=$resume
 else
-    old_task_id=$((task_id - 1))
-    old_name="${prefix}_${model}_task${old_task_id}_sched${lr_scheduler}_bs${batch_size}_blr${blr}"
-    old_output_dir="/lustre/orion/bif151/scratch/pauljanson002/projects/mae/output_dir/${old_name}"
-    old_resume=$(ls -t ${old_output_dir}/annealed_checkpoints/checkpoint-before-annealing_task_${old_task_id} | tail -n 1)
-    echo "Starting from old checkpoint: $old_resume"
-    srun --cpu-bind=cores python main_pretrain.py \
-        --epochs=$epochs \
-        --blr=$blr \
-        --lr_scheduler=$lr_scheduler \
-        --batch_size=$batch_size \
-        --task_id=$task_id \
-        --warmup_epochs=40 \
-        --output_dir=$output_dir \
-        --num_workers=$SLURM_CPUS_PER_TASK \
-        --name=$name \
-        --resume=$old_resume
+    if [ $task_id -eq 0 ]; then
+        echo "Starting from scratch"
+        srun --cpu-bind=cores python main_pretrain.py \
+            --epochs=$epochs \
+            --blr=$blr \
+            --lr_scheduler=$lr_scheduler \
+            --batch_size=$batch_size \
+            --task_id=$task_id \
+            --warmup_epochs=40 \
+            --output_dir=$output_dir \
+            --num_workers=$SLURM_CPUS_PER_TASK \
+            --cooldown_ratio=$cooldown_ratio \
+            --constant_lr_ratio=$constant_lr_ratio \
+            --name=$name
+    else
+        old_task_id=$((task_id - 1))
+        old_name="${prefix}_${model}_task${old_task_id}_sched${lr_scheduler}_bs${batch_size}_blr${blr}_clrr${constant_lr_ratio}_cdr${cooldown_ratio}"
+        old_output_dir="/lustre/orion/bif151/scratch/pauljanson002/projects/mae/output_dir/${old_name}"
+        old_resume=$(ls -t ${old_output_dir}/annealed_checkpoints/checkpoint-before-annealing_task_${old_task_id} | tail -n 1)
+        echo "Starting from old checkpoint: $old_resume"
+        srun --cpu-bind=cores python main_pretrain.py \
+            --epochs=$epochs \
+            --blr=$blr \
+            --lr_scheduler=$lr_scheduler \
+            --batch_size=$batch_size \
+            --task_id=$task_id \
+            --warmup_epochs=40 \
+            --output_dir=$output_dir \
+            --num_workers=$SLURM_CPUS_PER_TASK \
+            --cooldown_ratio=$cooldown_ratio \
+            --constant_lr_ratio=$constant_lr_ratio \
+            --name=$name \
+            --resume=$old_resume
+    fi
 fi

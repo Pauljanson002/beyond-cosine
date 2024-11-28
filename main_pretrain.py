@@ -116,6 +116,16 @@ def get_args_parser():
         metavar="LR",
         help="lower lr bound for cyclic schedulers that hit 0",
     )
+    parser.add_argument(
+        "--cooldown_ratio",
+        type=float,
+        default=0.58,
+    )
+    parser.add_argument(
+        "--constant_lr_ratio",
+        type=float,
+        default=0.1,
+    )
 
     parser.add_argument(
         "--warmup_epochs", type=int, default=40, metavar="N", help="epochs to warmup LR"
