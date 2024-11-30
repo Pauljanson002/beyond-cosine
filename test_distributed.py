@@ -5,6 +5,7 @@ import torch.distributed as dist
 import socket
 
 def setup(rank, world_size, backend='nccl'):
+    print(f"Environment Variables: SLURM_NTASKS={os.environ.get('SLURM_NTASKS')}, SLURM_PROCID={os.environ.get('SLURM_PROCID')}, SLURM_LOCALID={os.environ.get('SLURM_LOCALID')}")
     os.environ['MASTER_ADDR'] = os.environ.get('MASTER_ADDR', 'localhost')
     os.environ['MASTER_PORT'] = os.environ.get('MASTER_PORT', '29400')
     
@@ -32,9 +33,13 @@ def simple_test(rank, world_size):
     
     # Set device using local rank
     device = torch.device(f'cuda:{local_rank}')
-    torch.cuda.set_device(device)
-    
     print(f"Rank {rank} (Local rank {local_rank}): Using device cuda:{local_rank}")
+    try:
+        torch.cuda.set_device(device)
+    except Exception as e:
+        print(f"Rank {rank} (Local rank {local_rank}): Error setting device: {str(e)}")
+    
+    
     
     try:
         # Each process contributes 10/world_size to sum to 10

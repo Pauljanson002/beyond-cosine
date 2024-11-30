@@ -42,7 +42,7 @@ def adjust_learning_rate_2(optimizer, iter_num ,total_iters, epoch,args,current_
         start_lr=args.lr,
         constant_lr=args.lr * args.constant_lr_ratio,
         min_lr=args.lr * 0.01,
-        decay_style="inverse_sqrt_infinite",
+        decay_style=decay_style,
         timescale=10,
     )
     for param_group in optimizer.param_groups:
