@@ -95,7 +95,7 @@ def plot_lr_across_tasks(
     for task in range(num_tasks):
         for epoch in range(total_epochs):
             for iter in range(total_iters):
-                lr, _ = infinite_lr_func(
+                lr = infinite_lr_func(
                     current_iter=iter,
                     total_iters=total_iters,
                     current_epoch=epoch,
@@ -166,7 +166,7 @@ if __name__ == "__main__":
         "start_lr": 1e-3,
         "constant_lr": 1e-4,
         "min_lr": 1e-5,
-        "decay_style": "inverse_sqrt_infinite",
+        "decay_style": "cosine_cooldown_infinite",
         "timescale": 10,
     }
 

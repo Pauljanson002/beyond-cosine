@@ -38,7 +38,7 @@ else
 fi
 
 model="mae_vit_B16"  # Replace with the actual model name variable if available
-task_id=0
+task_id=1
 # lr_scheduler="cosine"
 cooldown_ratio=$2
 constant_lr_ratio=$3
