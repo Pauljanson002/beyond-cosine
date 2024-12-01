@@ -8,7 +8,7 @@
 #SBATCH -N 2
 #SBATCH --cpus-per-task 7
 #SBATCH --ntasks 16
-#SBATCH --mail-type BEGIN,END,FAIL 
+#SBATCH --mail-type FAIL 
 #SBATCH --mail-user pauljanson002@gmail.com
 #SBATCH --signal=SIGUSR1@600 
 

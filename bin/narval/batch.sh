@@ -8,7 +8,7 @@
 #SBATCH --cpus-per-task=8
 #SBATCH --ntasks=16
 #SBATCH --gpus-per-task=1
-#SBATCH --mail-type ALL 
+#SBATCH --mail-type FAIL 
 #SBATCH --mail-user pauljanson002@gmail.com
 #SBATCH --signal=SIGUSR1@600 
 
