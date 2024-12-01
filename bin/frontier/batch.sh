@@ -38,10 +38,11 @@ else
 fi
 
 model="mae_vit_B16"  # Replace with the actual model name variable if available
-task_id=1
+
 # lr_scheduler="cosine"
 cooldown_ratio=$2
 constant_lr_ratio=$3
+task_id=$4
 batch_size=256
 blr="1.5e-4"
 epochs=300
@@ -61,7 +62,7 @@ echo "Master node IP: $MASTER_ADDR"
 echo "Master port: $MASTER_PORT"
 echo "Number of nodes: $SLURM_JOB_NUM_NODES"
 
-echo "Running MAE pretraining script..."
+echo "Running MAE pretraining script... on $task_id"
 
 if [ -n "$resume" ]; then
     echo "Resuming from checkpoint: $resume"
