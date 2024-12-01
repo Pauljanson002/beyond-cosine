@@ -6,8 +6,8 @@
 #SBATCH -t 23:59:00
 #SBATCH --mem-per-cpu=4G
 #SBATCH --cpus-per-task=8
-#SBATCH --ntasks=8
-#SBATCH --gpus=8
+#SBATCH --ntasks=16
+#SBATCH --gpus-per-task=1
 #SBATCH --mail-type ALL 
 #SBATCH --mail-user pauljanson002@gmail.com
 #SBATCH --signal=SIGUSR1@600 

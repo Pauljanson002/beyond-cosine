@@ -268,7 +268,7 @@ def init_distributed_mode(args):
     elif "SLURM_PROCID" in os.environ:
         print("Using SLURM distributed setup")
         args.rank = int(os.environ["SLURM_PROCID"])
-        args.gpu = int(os.environ["SLURM_LOCALID"])
+        args.gpu = int(os.environ["SLURM_LOCALID"])%torch.cuda.device_count()
         # Get SLURM job details
         args.world_size = int(os.environ.get("SLURM_NTASKS", 1))
         nodes = int(os.environ.get("SLURM_NNODES", 1))
