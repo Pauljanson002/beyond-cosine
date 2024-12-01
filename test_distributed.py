@@ -32,8 +32,8 @@ def simple_test(rank, world_size):
     local_rank = int(os.environ.get('SLURM_LOCALID', 0))
     
     # Set device using local rank
-    device = torch.device(f'cuda:{local_rank}')
-    print(f"Rank {rank} (Local rank {local_rank}): Using device cuda:{local_rank}")
+    device = torch.device(f'cuda:{local_rank % torch.cuda.device_count()}')
+    print(f"Rank {rank} (Local rank {local_rank}): Using device cuda:{local_rank % torch.cuda.device_count()}")
     try:
         torch.cuda.set_device(device)
     except Exception as e:

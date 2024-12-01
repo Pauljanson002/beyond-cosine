@@ -5,9 +5,8 @@
 #SBATCH -e /home/janson2/scratch/slurm/%j.err
 #SBATCH -t 23:59:00
 #SBATCH --mem-per-cpu=4G
-#SBATCH --cpus-per-task=4
-#SBATCH --ntasks-per-node=1
-#SBATCH --nodes=16
+#SBATCH --cpus-per-task=8
+#SBATCH --ntasks=16
 #SBATCH --gpus-per-task=1
 #SBATCH --mail-type ALL 
 #SBATCH --mail-user pauljanson002@gmail.com
@@ -54,7 +53,7 @@ constant_lr_ratio=$3
 batch_size=256
 blr="1.5e-4"
 epochs=300
-seed=1
+seed=0
 # Generate the name based on the parameters
 name="${prefix}_${model}_task${task_id}_sched${lr_scheduler}_bs${batch_size}_blr${blr}_clrr${constant_lr_ratio}_cdr${cooldown_ratio}"
 

@@ -1,7 +1,7 @@
 # Define job script and number of tasks
 JOB_SCRIPT="/home/janson2/mae/bin/narval/batch.sh"
 # Convert comma-separated string to array
-prefixes=("inf_sqrt")
+prefixes=("inf_cos-1")
 constant_lr_ratios=("0.5" "0.75" "0.25")
 cooldown_ratios=("0.3" "0.4" "0.5")
 
@@ -14,7 +14,7 @@ for prefix in "${prefixes[@]}"; do
         for cooldown_ratio in "${cooldown_ratios[@]}"; do
             echo "Submitting jobs for constant_lr_ratio: $constant_lr_ratio and cooldown_ratio: $cooldown_ratio"
             # Initial submission for this combination
-            JOB_ID=$(sbatch -A def-eugenium --job-name=${prefix}_clrr${constant_lr_ratio}_cdr${cooldown_ratio} ${JOB_SCRIPT} ${prefix} ${cooldown_ratio} ${constant_lr_ratio} | awk '{print $4}')
+            JOB_ID=$(sbatch -A rrg-eugenium --job-name=${prefix}_clrr${constant_lr_ratio}_cdr${cooldown_ratio} ${JOB_SCRIPT} ${prefix} ${cooldown_ratio} ${constant_lr_ratio} | awk '{print $4}')
             echo "Submitted job ${prefix}_1 with JOB_ID: $JOB_ID"
 
         done
