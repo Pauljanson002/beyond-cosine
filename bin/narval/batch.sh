@@ -4,8 +4,8 @@
 #SBATCH -o /home/janson2/scratch/slurm/%j.out
 #SBATCH -e /home/janson2/scratch/slurm/%j.err
 #SBATCH -t 23:59:00
-#SBATCH --mem-per-cpu=4G
-#SBATCH --cpus-per-task=8
+#SBATCH --mem-per-cpu=8G
+#SBATCH --cpus-per-task=4
 #SBATCH --ntasks=16
 #SBATCH --gpus-per-task=1
 #SBATCH --mail-type ALL 
