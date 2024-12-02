@@ -8,7 +8,7 @@
 #SBATCH -N 2
 #SBATCH --cpus-per-task 7
 #SBATCH --ntasks 16
-#SBATCH --mail-type BEGIN,END,FAIL  
+#SBATCH --mail-type FAIL 
 #SBATCH --mail-user pauljanson002@gmail.com
 #SBATCH --signal=SIGUSR1@600 
 
@@ -20,13 +20,13 @@ export DATA_PATH="/lustre/orion/bif151/scratch/pauljanson002/data/"
 orig_prefix=$1
 
 # Scheduler selection logic based on prefix
-if [ "$orig_prefix" == "bl2" ]; then
+if [[ "$orig_prefix" == *"bl2"* ]]; then
     echo "Using cosine scheduler"
     lr_scheduler="cosine"
-elif [ "$orig_prefix" == "inf_cos" ]; then
+elif [[ "$orig_prefix" == *"inf_cos"* ]]; then
     echo "Using cosine cooldown scheduler"
     lr_scheduler="cosine_cooldown_infinite"
-elif [ "$orig_prefix" == "inf_sqrt" ]; then
+elif [[ "$orig_prefix" == *"inf_sqrt"* ]]; then
     echo "Using inverse square root scheduler"
     lr_scheduler="inverse_sqrt_infinite"
 else
@@ -44,7 +44,7 @@ batch_size=256
 blr=0.1
 orig_blr="1.5e-4"
 epochs=90
-ckpt_id=1
+ckpt_id=0
 # Generate the name based on the parameters
 name="${prefix}_${finetune_model}_task${task_id}_with_chkpt_${ckpt_id}_sched${lr_scheduler}_bs${batch_size}_blr${blr}"
 orig_name="${orig_prefix}_${model}_task${ckpt_id}_sched${lr_scheduler}_bs${orig_batch_size}_blr${orig_blr}"
