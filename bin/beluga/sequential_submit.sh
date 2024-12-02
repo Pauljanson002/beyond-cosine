@@ -13,7 +13,7 @@ for prefix in "${prefixes[@]}"; do
         # Loop through each cooldown_ratio
         for cooldown_ratio in "${cooldown_ratios[@]}"; do
             echo "Submitting jobs for constant_lr_ratio: $constant_lr_ratio and cooldown_ratio: $cooldown_ratio"
-            # Initial submission for this combination
+            # Initial submission for thsis combination
             JOB_ID=$(sbatch -A rrg-eugenium --job-name=${prefix}_clrr${constant_lr_ratio}_cdr${cooldown_ratio} ${JOB_SCRIPT} ${prefix} ${cooldown_ratio} ${constant_lr_ratio} | awk '{print $4}')
             echo "Submitted job ${prefix}_1 with JOB_ID: $JOB_ID"
 
