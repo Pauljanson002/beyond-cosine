@@ -5,9 +5,10 @@
 #SBATCH -e /home/janson2/scratch/slurm/%j.err
 #SBATCH -t 23:59:00
 #SBATCH --mem-per-cpu=8G
-#SBATCH --cpus-per-task=4
-#SBATCH --ntasks=16
+#SBATCH --cpus-per-task=8
 #SBATCH --gpus-per-task=1
+#SBATCH --ntasks=16
+#SBATCH --nodes=4
 #SBATCH --mail-type FAIL 
 #SBATCH --mail-user pauljanson002@gmail.com
 #SBATCH --signal=SIGUSR1@600 
@@ -17,9 +18,9 @@
 
 source bin/narval/setup.sh
 
-srun --cpu-bind=cores --ntasks $SLURM_NNODES --tasks-per-node=1 bash bin/narval/install_env.sh
+srun --ntasks $SLURM_NNODES --tasks-per-node=1 bash bin/narval/install_env.sh
 
-srun --cpu-bind=cores --ntasks $SLURM_NNODES --tasks-per-node=1 bash bin/narval/copy_to_tmp.sh
+srun --ntasks $SLURM_NNODES --tasks-per-node=1 bash bin/narval/copy_to_tmp.sh
 source $SLURM_TMPDIR/env/bin/activate
 cd $SLURM_TMPDIR/workspace
 
@@ -63,7 +64,7 @@ resume=$(ls -t ${output_dir}/checkpoint-epoch_*_task_${task_id} | tail -n 1)
 
 export NCCL_SOCKET_FAMILY=AF_INET
 export MASTER_ADDR=$(hostname -i | awk '{print $1}')
-export MASTER_PORT=29400
+export MASTER_PORT=$((10000 + $RANDOM % 10000))
 
 echo "Master node IP: $MASTER_ADDR"
 echo "Master port: $MASTER_PORT"
@@ -75,7 +76,7 @@ echo "Running MAE pretraining script..."
 
 if [ -n "$resume" ]; then
     echo "Resuming from checkpoint: $resume"
-    srun --cpu-bind=cores python main_pretrain.py \
+    srun --cpus-per-task=$SLURM_CPUS_PER_TASK python main_pretrain.py \
         --epochs=$epochs \
         --blr=$blr \
         --lr_scheduler=$lr_scheduler \
@@ -92,7 +93,7 @@ if [ -n "$resume" ]; then
 else
     if [ $task_id -eq 0 ]; then
         echo "Starting from scratch"
-        srun --cpu-bind=cores python main_pretrain.py \
+        srun --cpus-per-task=$SLURM_CPUS_PER_TASK python main_pretrain.py \
             --epochs=$epochs \
             --blr=$blr \
             --lr_scheduler=$lr_scheduler \
@@ -111,7 +112,7 @@ else
         old_output_dir="$HOME/scratch/workspace/mae/outputs/${old_name}"
         old_resume=$(ls -t ${old_output_dir}/annealed_checkpoints/checkpoint-before-annealing_task_${old_task_id} | tail -n 1)
         echo "Starting from old checkpoint: $old_resume"
-        srun --cpu-bind=cores python main_pretrain.py \
+        srun --cpus-per-task=$SLURM_CPUS_PER_TASK python main_pretrain.py \
             --epochs=$epochs \
             --blr=$blr \
             --lr_scheduler=$lr_scheduler \

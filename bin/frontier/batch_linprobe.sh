@@ -46,8 +46,8 @@ orig_blr="1.5e-4"
 epochs=90
 ckpt_id=0
 # Generate the name based on the parameters
-name="${prefix}_${finetune_model}_task${task_id}_with_chkpt_${ckpt_id}_sched${lr_scheduler}_bs${batch_size}_blr${blr}"
-orig_name="${orig_prefix}_${model}_task${ckpt_id}_sched${lr_scheduler}_bs${orig_batch_size}_blr${orig_blr}"
+name="${prefix}_${finetune_model}_task${task_id}_with_chkpt_${ckpt_id}_sched${lr_scheduler}_bs${batch_size}_blr${blr}_clrr${constant_lr_ratio}_cdr${cooldown_ratio}"
+orig_name="${orig_prefix}_${model}_task${ckpt_id}_sched${lr_scheduler}_bs${orig_batch_size}_blr${orig_blr}_clrr${constant_lr_ratio}_cdr${cooldown_ratio}"
 ckpt_dir="/lustre/orion/bif151/scratch/pauljanson002/projects/mae/output_dir/${orig_name}"
 output_dir="/lustre/orion/bif151/scratch/pauljanson002/projects/mae/output_dir/${name}"
 mkdir -p $output_dir
