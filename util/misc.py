@@ -272,7 +272,7 @@ def init_distributed_mode(args):
         # Get SLURM job details
         args.world_size = int(os.environ.get("SLURM_NTASKS", 1))
         nodes = int(os.environ.get("SLURM_NNODES", 1))
-        gpus_per_node = int(os.environ.get("SLURM_GPUS_PER_NODE", torch.cuda.device_count()))
+        gpus_per_node = int(torch.cuda.device_count())
         
         print(f"MASTER_ADDR: {os.environ['MASTER_ADDR']}")
         print(f"MASTER_PORT: {os.environ['MASTER_PORT']}")
