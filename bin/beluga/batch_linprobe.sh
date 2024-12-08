@@ -3,12 +3,12 @@
 #SBATCH -J mae_pretraining
 #SBATCH -o /home/janson2/scratch/slurm/%j.out
 #SBATCH -e /home/janson2/scratch/slurm/%j.err
-#SBATCH -t 23:59:00
-#SBATCH --mem-per-cpu=4G
-#SBATCH --cpus-per-task=4
-#SBATCH --gpus-per-task=1
-#SBATCH --ntasks=32
+#SBATCH -t 3:00:00
 #SBATCH --nodes=8
+#SBATCH --ntasks-per-node=4
+#SBATCH --gpus-per-node=4
+#SBATCH --cpus-per-task=4
+#SBATCH --mem-per-cpu=2G
 #SBATCH --mail-type FAIL 
 #SBATCH --mail-user pauljanson002@gmail.com
 #SBATCH --signal=SIGUSR1@600 
@@ -49,12 +49,12 @@ model="mae_vit_B16" # Replace with the actual model name variable if available
 finetune_model="vit_base_patch16"
 
 orig_batch_size=256
-batch_size=256
+batch_size=128
 blr=0.1
 orig_blr="1.5e-4"
 epochs=90
 task_id=0 # Task that we are going to test
-ckpt_id=0 # Task that we are going to get the checkpoint from
+ckpt_id=1 # Task that we are going to get the checkpoint from
 # Generate the name based on the parameters
 name="${prefix}_${finetune_model}_task${task_id}_with_chkpt_${ckpt_id}_sched${lr_scheduler}_bs${batch_size}_blr${blr}_clrr${constant_lr_ratio}_cdr${cooldown_ratio}"
 orig_name="${orig_prefix}_${model}_task${ckpt_id}_sched${lr_scheduler}_bs${orig_batch_size}_blr${orig_blr}_clrr${constant_lr_ratio}_cdr${cooldown_ratio}"
