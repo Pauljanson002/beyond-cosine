@@ -1,7 +1,7 @@
 # Define job script and number of tasks
 JOB_SCRIPT="/home/janson2/mae/bin/beluga/batch.sh"
 # Convert comma-separated string to array
-prefixes=("inf_cos-1")
+prefixes=("inf_sqrt")
 constant_lr_ratios=("0.5" "0.75" "0.25")
 cooldown_ratios=("0.3" "0.4" "0.5")
 

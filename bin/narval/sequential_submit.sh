@@ -4,7 +4,8 @@ JOB_SCRIPT="/home/janson2/mae/bin/narval/batch_linprobe.sh"
 prefixes=("inf_sqrt")
 constant_lr_ratios=("0.5" "0.75" "0.25")
 cooldown_ratios=("0.3" "0.4" "0.5")
-
+ARRAY_SIZE=3
+account=rrg-eugenium
 # Loop through each prefix
 for prefix in "${prefixes[@]}"; do
     echo "Submitting jobs for prefix: $prefix"
@@ -14,9 +15,13 @@ for prefix in "${prefixes[@]}"; do
         for cooldown_ratio in "${cooldown_ratios[@]}"; do
             echo "Submitting jobs for constant_lr_ratio: $constant_lr_ratio and cooldown_ratio: $cooldown_ratio"
             # Initial submission for this combination
-            JOB_ID=$(sbatch -A rrg-eugenium --job-name=${prefix}_clrr${constant_lr_ratio}_cdr${cooldown_ratio} ${JOB_SCRIPT} ${prefix} ${cooldown_ratio} ${constant_lr_ratio} | awk '{print $4}')
+            JOB_ID=$(sbatch -A ${account} --job-name=${prefix}_clrr${constant_lr_ratio}_cdr${cooldown_ratio} ${JOB_SCRIPT} ${prefix} ${cooldown_ratio} ${constant_lr_ratio} | awk '{print $4}')
             echo "Submitted job ${prefix}_1 with JOB_ID: $JOB_ID"
 
+            for TASK_ID in $(seq 2 $ARRAY_SIZE); do
+                JOB_ID=$(sbatch -A ${account} --dependency=afterany:${JOB_ID} --job-name=${prefix}_${TASK_ID} ${JOB_SCRIPT} ${prefix} ${cooldown_ratio} ${constant_lr_ratio} | awk '{print $4}')
+                echo "Submitted job ${prefix}_${TASK_ID} with JOB_ID: $JOB_ID"
+            done
         done
     done
 done
