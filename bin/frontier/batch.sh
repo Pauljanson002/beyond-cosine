@@ -66,7 +66,7 @@ echo "Running MAE pretraining script... on $task_id"
 
 if [ -n "$resume" ]; then
     echo "Resuming from checkpoint: $resume"
-    srun --cpu-bind=cores python main_pretrain.py \
+    srun --cpus-per-task=$SLURM_CPUS_PER_TASK python main_pretrain.py \
         --epochs=$epochs \
         --blr=$blr \
         --lr_scheduler=$lr_scheduler \
@@ -82,7 +82,7 @@ if [ -n "$resume" ]; then
 else
     if [ $task_id -eq 0 ]; then
         echo "Starting from scratch"
-        srun --cpu-bind=cores python main_pretrain.py \
+        srun --cpus-per-task=$SLURM_CPUS_PER_TASK python main_pretrain.py \
             --epochs=$epochs \
             --blr=$blr \
             --lr_scheduler=$lr_scheduler \
@@ -100,7 +100,7 @@ else
         old_output_dir="/lustre/orion/bif151/scratch/pauljanson002/projects/mae/output_dir/${old_name}"
         old_resume=$(ls -t ${old_output_dir}/annealed_checkpoints/checkpoint-before-annealing_task_${old_task_id} | tail -n 1)
         echo "Starting from old checkpoint: $old_resume"
-        srun --cpu-bind=cores python main_pretrain.py \
+        srun --cpus-per-task=$SLURM_CPUS_PER_TASK python main_pretrain.py \
             --epochs=$epochs \
             --blr=$blr \
             --lr_scheduler=$lr_scheduler \

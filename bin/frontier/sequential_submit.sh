@@ -1,8 +1,8 @@
 # Define job script and number of tasks
 JOB_SCRIPT="/lustre/orion/bif151/scratch/pauljanson002/projects/mae/bin/frontier/batch.sh"
-ARRAY_SIZE=4 # Number of tasks
+ARRAY_SIZE=8 # Number of tasks
 # Convert comma-separated string to array
-prefixes=("inf_sqrt")
+prefixes=("inf_cos")
 constant_lr_ratios=("0.5" "0.75" "0.25")
 cooldown_ratios=("0.3" "0.4" "0.5")
 task_id=1
