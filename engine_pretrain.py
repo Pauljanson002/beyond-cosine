@@ -139,8 +139,8 @@ def train_one_epoch(
                 }
             )
         if signal_handler.should_terminate():
-            print("Received signal to terminate: exiting before completing epoch")
-            break
+            print("Received signal to terminate: exits on next epoch start")
+    
         
 
     # gather the stats from all processes

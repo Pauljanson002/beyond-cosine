@@ -48,7 +48,12 @@ blr="1.5e-4"
 epochs=300
 
 # Generate the name based on the parameters
-name="${prefix}_${model}_task${task_id}_sched${lr_scheduler}_bs${batch_size}_blr${blr}_clrr${constant_lr_ratio}_cdr${cooldown_ratio}"
+if [[ "$prefix" == *"bl2"* ]]; then
+    name="${prefix}_${model}_task${task_id}_sched${lr_scheduler}_bs${batch_size}_blr${blr}"
+else
+    name="${prefix}_${model}_task${task_id}_sched${lr_scheduler}_bs${batch_size}_blr${blr}_clrr${constant_lr_ratio}_cdr${cooldown_ratio}"
+fi
+# name="${prefix}_${model}_task${task_id}_sched${lr_scheduler}_bs${batch_size}_blr${blr}_clrr${constant_lr_ratio}_cdr${cooldown_ratio}"
 
 output_dir="/lustre/orion/bif151/scratch/pauljanson002/projects/mae/output_dir/${name}"
 mkdir -p $output_dir
@@ -96,7 +101,11 @@ else
             --name=$name
     else
         old_task_id=$((task_id - 1))
-        old_name="${prefix}_${model}_task${old_task_id}_sched${lr_scheduler}_bs${batch_size}_blr${blr}_clrr${constant_lr_ratio}_cdr${cooldown_ratio}"
+        if [[ "$prefix" == *"bl2"* ]]; then
+            old_name="${prefix}_${model}_task${old_task_id}_sched${lr_scheduler}_bs${batch_size}_blr${blr}"
+        else
+            old_name="${prefix}_${model}_task${old_task_id}_sched${lr_scheduler}_bs${batch_size}_blr${blr}_clrr${constant_lr_ratio}_cdr${cooldown_ratio}"
+        fi
         old_output_dir="/lustre/orion/bif151/scratch/pauljanson002/projects/mae/output_dir/${old_name}"
         old_resume=$(ls -t ${old_output_dir}/annealed_checkpoints/checkpoint-before-annealing_task_${old_task_id} | tail -n 1)
         echo "Starting from old checkpoint: $old_resume"
