@@ -2,7 +2,7 @@ import torch
 from torch.utils.data import ConcatDataset, Subset
 from torchvision import datasets, transforms
 import random
-from util.task_datasets import imagenet_train, imagenet_val,cifar10_train,places2_train,places2_val
+from util.task_datasets import imagenet_train, imagenet_val,cifar10_train,places2_train,places2_val,firerisk_train,firerisk_val
 from typing import Dict, Tuple, Union
 
 def reduce_dataset(dataset, reduction_factor):
@@ -22,6 +22,7 @@ def get_task_dataset(task_number):
     dataset_classes = [
         imagenet_train,
         places2_train,
+        firerisk_train,
     ]
 
     if task_number < 0 or task_number >= len(dataset_classes):
@@ -61,12 +62,14 @@ def get_finetune_dataset(task_number: int) -> Union[Tuple[datasets.ImageFolder, 
         return imagenet_train(), imagenet_val()
     elif task_number == 1:
         return places2_train(), places2_val()
+    elif task_number == 2:
+        return firerisk_train(), firerisk_val()
     else:
         raise ValueError(f"Task number {task_number} is not supported")
 
 # Example usage
 if __name__ == "__main__":
-    for task in range(2):
+    for task in range(3):
         dataset = get_task_dataset(task)
         print(f"Task {task}:")
         if isinstance(dataset, ConcatDataset):

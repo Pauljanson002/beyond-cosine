@@ -9,7 +9,7 @@ paths=("$output_dir"/*)
 for path in "${paths[@]}"; do
     if [ -d "$path/wandb" ]; then
         echo "Found wandb folder in: $path"
-        (cd "$path" && wandb sync --sync-all --append)
+        (cd "$path" && wandb sync --sync-all --append  --include-synced --include-offline)
     else
         echo "No wandb folder found in: $path"
     fi

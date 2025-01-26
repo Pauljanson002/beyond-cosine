@@ -4,3 +4,4 @@ output_dir
 env
 core
 wandb
+archive

@@ -20,7 +20,7 @@ export DATA_PATH="/lustre/orion/bif151/scratch/pauljanson002/data/"
 orig_prefix=$1
 
 # Scheduler selection logic based on prefix
-if [[ "$orig_prefix" == *"bl2"* ]]; then
+if [[ "$orig_prefix" == *"bl"* ]]; then
     echo "Using cosine scheduler"
     lr_scheduler="cosine"
 elif [[ "$orig_prefix" == *"inf_cos"* ]]; then
@@ -35,19 +35,25 @@ else
     exit 1
 fi
 
+cooldown_ratio=$2
+constant_lr_ratio=$3
+
 prefix="${orig_prefix}_linprobe"
 model="mae_vit_B16" # Replace with the actual model name variable if available
 finetune_model="vit_base_patch16"
-task_id=0
+
 orig_batch_size=256
 batch_size=256
 blr=0.1
 orig_blr="1.5e-4"
 epochs=90
-ckpt_id=0
+task_id=$4
+ckpt_id=$5
 # Generate the name based on the parameters
-name="${prefix}_${finetune_model}_task${task_id}_with_chkpt_${ckpt_id}_sched${lr_scheduler}_bs${batch_size}_blr${blr}_clrr${constant_lr_ratio}_cdr${cooldown_ratio}"
-orig_name="${orig_prefix}_${model}_task${ckpt_id}_sched${lr_scheduler}_bs${orig_batch_size}_blr${orig_blr}_clrr${constant_lr_ratio}_cdr${cooldown_ratio}"
+# name="${prefix}_${finetune_model}_task${task_id}_with_chkpt_${ckpt_id}_sched${lr_scheduler}_bs${batch_size}_blr${blr}_clrr${constant_lr_ratio}_cdr${cooldown_ratio}"
+name="${prefix}_${finetune_model}_task${task_id}_with_chkpt_${ckpt_id}_sched${lr_scheduler}_bs${batch_size}_blr${blr}"
+# orig_name="${orig_prefix}_${model}_task${ckpt_id}_sched${lr_scheduler}_bs${orig_batch_size}_blr${orig_blr}_clrr${constant_lr_ratio}_cdr${cooldown_ratio}"
+orig_name="${orig_prefix}_${model}_task${ckpt_id}_sched${lr_scheduler}_bs${orig_batch_size}_blr${orig_blr}"
 ckpt_dir="/lustre/orion/bif151/scratch/pauljanson002/projects/mae/output_dir/${orig_name}"
 output_dir="/lustre/orion/bif151/scratch/pauljanson002/projects/mae/output_dir/${name}"
 mkdir -p $output_dir
@@ -75,7 +81,7 @@ fi
 
 if [ -n "$resume" ]; then
     echo "Resuming from checkpoint: $resume"
-    srun python main_linprobe.py \
+    srun --cpus-per-task=$SLURM_CPUS_PER_TASK python main_linprobe.py \
         --epochs=$epochs \
         --blr=$blr \
         --batch_size=$batch_size \
@@ -87,7 +93,7 @@ if [ -n "$resume" ]; then
         --num_workers=$SLURM_CPUS_PER_TASK
 else
     echo "Starting from scratch"
-    srun python main_linprobe.py \
+    srun --cpus-per-task=$SLURM_CPUS_PER_TASK python main_linprobe.py \
         --epochs=$epochs \
         --blr=$blr \
         --batch_size=$batch_size \

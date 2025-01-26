@@ -1,6 +1,10 @@
+import io
 import os
+from PIL import Image
+import torch
+from torch.utils.data import Dataset, Subset
 from torchvision import transforms, datasets
-from torch.utils.data import Subset
+from datasets import load_dataset
 
 transform_train = transforms.Compose(
     [
@@ -67,6 +71,69 @@ def places2_val():
     """
     dataset_val = datasets.ImageFolder(
         os.path.join(os.environ["DATA_PATH"], "places/val_256"),
+        transform=transform_val
+    )
+    return dataset_val
+
+
+
+class FireRiskDataset(Dataset):
+    """Custom Dataset for FireRisk that mimics ImageFolder structure"""
+    def __init__(self, split="train", transform=None):
+        self.dataset = load_dataset("danielz01/fire-risk", split=split)
+        self.transform = transform
+        
+        # Create class_to_idx mapping similar to ImageFolder
+        self.class_to_idx = {
+            "Very Low": 0,
+            "Non-burnable": 1,
+            "Low": 2,
+            "Moderate": 3,
+            "High": 4,
+            "Very High": 5,
+            "Water": 6,
+        }
+        
+    def __len__(self):
+        return len(self.dataset)
+    
+    def __getitem__(self, idx):
+        sample = self.dataset[idx]
+        
+        # Convert image from bytes to PIL Image
+        image = sample['image']
+        if isinstance(image, bytes):
+            image = Image.open(io.BytesIO(image))
+        if image.mode != 'RGB':
+            image = image.convert('RGB')
+            
+        label = sample['label']
+        label = self.class_to_idx[label]
+        if self.transform:
+            image = self.transform(image)
+            
+        return image, label
+
+def firerisk_train():
+    """
+    Load FireRisk training dataset
+    Returns:
+        dataset_train: FireRiskDataset for training
+    """
+    dataset_train = FireRiskDataset(
+        split="train",
+        transform=transform_train
+    )
+    return dataset_train
+
+def firerisk_val():
+    """
+    Load FireRisk validation dataset
+    Returns:
+        dataset_val: FireRiskDataset for validation
+    """
+    dataset_val = FireRiskDataset(
+        split="validation",
         transform=transform_val
     )
     return dataset_val
