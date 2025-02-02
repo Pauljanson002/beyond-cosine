@@ -2,7 +2,7 @@
 
 # Path to the output directory
 output_dir="/lustre/orion/bif151/scratch/pauljanson002/projects/mae/output_dir"
-
+source /lustre/orion/bif151/scratch/pauljanson002/projects/mae/bin/frontier/setup.sh
 # Array of paths
 paths=("$output_dir"/*)
 

@@ -63,6 +63,10 @@ export NCCL_SOCKET_FAMILY=AF_INET
 export MASTER_ADDR=$(hostname -i | awk '{print $1}')
 export MASTER_PORT=29400
 
+export NCCL_BLOCKING_WAIT=1
+export NCCL_ASYNC_ERROR_HANDLING=1
+export NCCL_TIMEOUT=1000
+
 echo "Master node IP: $MASTER_ADDR"
 echo "Master port: $MASTER_PORT"
 echo "Number of nodes: $SLURM_JOB_NUM_NODES"

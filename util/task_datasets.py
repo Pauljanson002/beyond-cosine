@@ -133,7 +133,7 @@ def firerisk_val():
         dataset_val: FireRiskDataset for validation
     """
     dataset_val = FireRiskDataset(
-        split="validation",
+        split="val",
         transform=transform_val
     )
     return dataset_val
