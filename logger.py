@@ -1,3 +1,4 @@
+from tokenize import group
 import wandb
 from torch.utils.tensorboard import SummaryWriter
 import json
@@ -51,6 +52,9 @@ class Logger(metaclass=SingletonType):
             wandb_mode = "disabled"
         else:
             wandb_mode = "offline"
+            
+        # Split experiment name into tags
+        tags = self._experiment_name.split('-') if self._experiment_name else []
         wandb.init(
             project=project_name,
             name=experiment_name,
@@ -59,6 +63,8 @@ class Logger(metaclass=SingletonType):
             dir=log_dir,
             resume="must" if wandb_id else None,
             id=wandb_id,
+            tags=tags,
+            group=tags[0] if tags else None,
         )
 
         # Save the wandb ID for future resumption

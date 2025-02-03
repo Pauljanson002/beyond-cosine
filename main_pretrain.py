@@ -185,6 +185,7 @@ def get_args_parser():
     parser.add_argument("--constant_ratio", default=0.8, type=float, help="constant ratio")
     parser.add_argument("--task_id", default=0, type=int, help="task id")
     parser.add_argument("--name",default="",type=str , help="name of experiment")
+    parser.add_argument("--reduction_factor",default=0.05,type=float,help="reduction factor for previous tasks i.e reduce to 5%  , 0 means no buffer")
     return parser
 
 
@@ -217,7 +218,7 @@ def main(args):
     # dataset_train = datasets.ImageFolder(
     #     os.path.join(args.data_path, "train"), transform=transform_train
     # )
-    dataset_train = get_task_dataset(args.task_id)
+    dataset_train = get_task_dataset(args.task_id,args.reduction_factor)
     # if global_rank == 0:
     #     print(dataset_train)
 
@@ -324,21 +325,8 @@ def main(args):
             loss_scaler,
             args=args,
         )
-        if signal_handler.should_terminate():
-            print("Performing graceful shutdown...")
-            # Save the model regardless of epoch number when terminating
-            if args.output_dir:
-                misc.save_model(
-                    args=args,
-                    model=model,
-                    model_without_ddp=model_without_ddp,
-                    optimizer=optimizer,
-                    loss_scaler=loss_scaler,
-                    epoch=epoch - 1,  # Save the last completed epoch
-                    data_iter=metric_dict.get("data_iter_step", 0),
-                )
-            break
-        if args.output_dir and (epoch % 10 == 0 or epoch + 1 == args.epochs):
+
+        if args.output_dir and (epoch % 1 == 0 or epoch + 1 == args.epochs):
             misc.save_model(
                 args=args,
                 model=model,
@@ -347,6 +335,15 @@ def main(args):
                 loss_scaler=loss_scaler,
                 epoch=epoch,
             )
+            if args.lr_scheduler == "cosine" and epoch+1 == args.epochs:
+                misc.save_model_before_annealing(
+                    args, epoch, model, model_without_ddp, optimizer, metric_dict["loss"]
+                )
+        if signal_handler.should_terminate():
+            if misc.is_main_process():
+                print("Performing graceful shutdown...")
+            torch.distributed.barrier()
+            break
 
 
     total_time = time.time() - start_time
@@ -356,7 +353,9 @@ def main(args):
         if log_writer is not None:
             log_writer.finish()
         if signal_handler.should_terminate():
-            print("Graceful shutdown completed.")
+            if misc.is_main_process():
+                print("Graceful shutdown complete.")
+                
         # with open(
         #     os.path.join(args.output_dir, f"task_{args.dataset}_log.txt"), mode="w", encoding="utf-8"
         # ) as f:

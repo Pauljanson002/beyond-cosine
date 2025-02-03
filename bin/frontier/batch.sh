@@ -10,7 +10,7 @@
 #SBATCH --ntasks 16
 #SBATCH --mail-type FAIL 
 #SBATCH --mail-user pauljanson002@gmail.com
-#SBATCH --signal=SIGUSR1@600 
+#SBATCH --signal=SIGUSR1@900 
 
 # Exit immediately if a command exits with a non-zero status
 set -e
@@ -37,6 +37,15 @@ else
     exit 1
 fi
 
+# Set reduction factor based on prefix
+if [[ "$prefix" == *"no_buf"* ]]; then
+    reduction_factor=0
+else
+    reduction_factor=0.05
+fi
+
+
+
 model="mae_vit_B16"  # Replace with the actual model name variable if available
 
 # lr_scheduler="cosine"
@@ -49,9 +58,9 @@ epochs=300
 
 # Generate the name based on the parameters
 if [[ "$prefix" == *"bl2"* ]]; then
-    name="${prefix}_${model}_task${task_id}_sched${lr_scheduler}_bs${batch_size}_blr${blr}"
+    name="${prefix}-${model}-task${task_id}-sched${lr_scheduler}-bs${batch_size}-blr${blr}"
 else
-    name="${prefix}_${model}_task${task_id}_sched${lr_scheduler}_bs${batch_size}_blr${blr}_clrr${constant_lr_ratio}_cdr${cooldown_ratio}"
+    name="${prefix}-${model}-task${task_id}-sched${lr_scheduler}-bs${batch_size}-blr${blr}-clrr${constant_lr_ratio}-cdr${cooldown_ratio}"
 fi
 # name="${prefix}_${model}_task${task_id}_sched${lr_scheduler}_bs${batch_size}_blr${blr}_clrr${constant_lr_ratio}_cdr${cooldown_ratio}"
 
@@ -86,6 +95,7 @@ if [ -n "$resume" ]; then
         --num_workers=$SLURM_CPUS_PER_TASK \
         --cooldown_ratio=$cooldown_ratio \
         --constant_lr_ratio=$constant_lr_ratio \
+        --reduction_factor=$reduction_factor \
         --name=$name \
         --resume=$resume
 else
@@ -102,16 +112,21 @@ else
             --num_workers=$SLURM_CPUS_PER_TASK \
             --cooldown_ratio=$cooldown_ratio \
             --constant_lr_ratio=$constant_lr_ratio \
+            --reduction_factor=$reduction_factor \
             --name=$name
     else
         old_task_id=$((task_id - 1))
         if [[ "$prefix" == *"bl2"* ]]; then
-            old_name="${prefix}_${model}_task${old_task_id}_sched${lr_scheduler}_bs${batch_size}_blr${blr}"
+            old_name="${prefix}-${model}-task${old_task_id}-sched${lr_scheduler}-bs${batch_size}-blr${blr}"
         else
-            old_name="${prefix}_${model}_task${old_task_id}_sched${lr_scheduler}_bs${batch_size}_blr${blr}_clrr${constant_lr_ratio}_cdr${cooldown_ratio}"
+            old_name="${prefix}-${model}-task${old_task_id}-sched${lr_scheduler}-bs${batch_size}-blr${blr}-clrr${constant_lr_ratio}-cdr${cooldown_ratio}"
         fi
         old_output_dir="/lustre/orion/bif151/scratch/pauljanson002/projects/mae/output_dir/${old_name}"
         old_resume=$(ls -t ${old_output_dir}/annealed_checkpoints/checkpoint-before-annealing_task_${old_task_id} | tail -n 1)
+        if [ -z "$old_resume" ]; then
+            echo "No checkpoint found for task_id: $old_task_id. Exiting."
+            exit 1
+        fi
         echo "Starting from old checkpoint: $old_resume"
         srun --cpus-per-task=$SLURM_CPUS_PER_TASK python main_pretrain.py \
             --epochs=$epochs \
@@ -124,6 +139,7 @@ else
             --num_workers=$SLURM_CPUS_PER_TASK \
             --cooldown_ratio=$cooldown_ratio \
             --constant_lr_ratio=$constant_lr_ratio \
+            --reduction_factor=$reduction_factor \
             --name=$name \
             --resume=$old_resume
     fi

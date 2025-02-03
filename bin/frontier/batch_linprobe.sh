@@ -10,7 +10,7 @@
 #SBATCH --ntasks 16
 #SBATCH --mail-type FAIL 
 #SBATCH --mail-user pauljanson002@gmail.com
-#SBATCH --signal=SIGUSR1@600 
+#SBATCH --signal=SIGUSR1@900 
 
 set -e
 source /lustre/orion/bif151/scratch/pauljanson002/projects/mae/bin/frontier/setup.sh
@@ -51,11 +51,11 @@ task_id=$4
 ckpt_id=$5
 # Generate the name based on the parameters
 if [[ "$orig_prefix" == *"bl"* ]]; then
-    name="${prefix}_${finetune_model}_task${task_id}_with_chkpt_${ckpt_id}_sched${lr_scheduler}_bs${batch_size}_blr${blr}"
-    orig_name="${orig_prefix}_${model}_task${ckpt_id}_sched${lr_scheduler}_bs${orig_batch_size}_blr${orig_blr}"
+    name="${prefix}-${finetune_model}-task${task_id}-with-chkpt-${ckpt_id}-sched${lr_scheduler}-bs${batch_size}-blr${blr}"
+    orig_name="${orig_prefix}-${model}-task${ckpt_id}-sched${lr_scheduler}-bs${orig_batch_size}-blr${orig_blr}"
 else
-    name="${prefix}_${finetune_model}_task${task_id}_with_chkpt_${ckpt_id}_sched${lr_scheduler}_bs${batch_size}_blr${blr}_clrr${constant_lr_ratio}_cdr${cooldown_ratio}"
-    orig_name="${orig_prefix}_${model}_task${ckpt_id}_sched${lr_scheduler}_bs${orig_batch_size}_blr${orig_blr}_clrr${constant_lr_ratio}_cdr${cooldown_ratio}"
+    name="${prefix}-${finetune_model}-task${task_id}-with-chkpt-${ckpt_id}-sched${lr_scheduler}-bs${batch_size}-blr${blr}-clrr${constant_lr_ratio}-cdr${cooldown_ratio}"
+    orig_name="${orig_prefix}-${model}-task${ckpt_id}-sched${lr_scheduler}-bs${orig_batch_size}-blr${orig_blr}-clrr${constant_lr_ratio}-cdr${cooldown_ratio}"
 fi
 ckpt_dir="/lustre/orion/bif151/scratch/pauljanson002/projects/mae/output_dir/${orig_name}"
 output_dir="/lustre/orion/bif151/scratch/pauljanson002/projects/mae/output_dir/${name}"
@@ -112,5 +112,3 @@ else
         --num_workers=$SLURM_CPUS_PER_TASK
 fi
 
-
-tensorboard --logdir_spec inf_sqrt:/lustre/orion/bif151/scratch/pauljanson002/projects/mae/output_dir/inf_sqrt_linprobe_vit_base_patch16_task0_with_chkpt_2_schedinverse_sqrt_infinite_bs256_blr0.1_clrr0.25_cdr0.3/tensorboard,inf_cos:/lustre/orion/bif151/scratch/pauljanson002/projects/mae/output_dir/inf_cos_linprobe_vit_base_patch16_task0_with_chkpt_2_schedcosine_cooldown_infinite_bs256_blr0.1_clrr0.25_cdr0.5/tensorboard,bl2_linprobe:/lustre/orion/bif151/scratch/pauljanson002/projects/mae/output_dir/bl2_linprobe_vit_base_patch16_task0_with_chkpt_2_schedcosine_bs256_blr0.1/tensorboard

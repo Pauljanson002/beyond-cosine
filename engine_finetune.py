@@ -92,9 +92,6 @@ def train_one_epoch(model: torch.nn.Module, criterion: torch.nn.Module,
                 "iteration": data_iter_step,
                 "epoch": epoch,
             })
-        if signal_handler.should_terminate():
-            print("Received signal to terminate: exiting before completing epoch")
-            break
         
 
     # gather the stats from all processes

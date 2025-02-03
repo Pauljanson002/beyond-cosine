@@ -285,9 +285,6 @@ def main(args):
             misc.save_model(
                 args=args, model=model, model_without_ddp=model_without_ddp, optimizer=optimizer,
                 loss_scaler=loss_scaler, epoch=epoch,data_iter=train_stats.get("data_iter_step", 0))
-            if signal_handler.should_terminate():
-                print("Performing graceful shutdown...")
-                break
 
         test_stats = evaluate(data_loader_val, model, device)
         print(f"Accuracy of the network on the {len(dataset_val)} test images: {test_stats['acc1']:.1f}%")
@@ -303,6 +300,11 @@ def main(args):
         if args.output_dir and misc.is_main_process():
             if log_writer is not None:
                 log_writer.log(log_stats)
+        if signal_handler.should_terminate():
+            if misc.is_main_process():
+                print("Performing graceful shutdown...")
+            torch.distributed.barrier()
+            break
 
         # if args.output_dir and misc.is_main_process():
         #     if log_writer is not None:
