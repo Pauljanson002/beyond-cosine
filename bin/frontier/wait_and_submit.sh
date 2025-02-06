@@ -25,7 +25,8 @@ wait_for_slots() {
     done
 }
 
-prefixes=("no_buf_inf_cos" "no_buf_inf_sqrt" "no_buf_bl2")
+# prefixes=("no_buf_inf_cos" "no_buf_inf_sqrt" "no_buf_bl2")
+prefixes=("no_buf_bl2")
 constant_lr_ratios=("0.25")
 cooldown_ratios=("0.3" "0.5")
 task_ids=(0 1 2)
