@@ -244,12 +244,14 @@ def save_on_master(state, ckpt_path, args):
         # Find existing checkpoints matching the pattern
         try:
             if "checkpoint-before-annealing" in ckpt_path.name:
-                return
+                pass
+            else:
+                for checkpoint_path in output_dir.glob(checkpoint_pattern):
+                    print(f"Warning: Deleting previous checkpoint {checkpoint_path}")
+                    os.remove(checkpoint_path)
         except:
             print("Guardrail failed")
-        for checkpoint_path in output_dir.glob(checkpoint_pattern):
-            print(f"Warning: Deleting previous checkpoint {checkpoint_path}")
-            os.remove(checkpoint_path)
+
         
         # Save the checkpoint
         torch.save(state, ckpt_path)
