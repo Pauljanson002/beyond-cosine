@@ -10,15 +10,16 @@
 #SBATCH --ntasks 16
 #SBATCH --mail-type FAIL 
 #SBATCH --mail-user pauljanson002@gmail.com
-#SBATCH --signal=SIGUSR1@600 
+#SBATCH --signal=SIGUSR1@900 
 
+# Exit immediately if a command exits with a non-zero status
 set -e
 source /lustre/orion/bif151/scratch/pauljanson002/projects/mae/bin/frontier/setup.sh
 export DATA_PATH="/lustre/orion/bif151/scratch/pauljanson002/data/" 
-
+# export DATA_PATH="/home/${USER}/data/imagenette2"
 
 # Set variables for dynamic name generation
-prefix=bl2
+prefix=$1
 
 # Scheduler selection logic based on prefix
 if [[ "$prefix" == *"bl2"* ]]; then
@@ -48,9 +49,9 @@ fi
 model="mae_vit_B16"  # Replace with the actual model name variable if available
 
 # lr_scheduler="cosine"
-cooldown_ratio=0.0
-constant_lr_ratio=0.0
-task_id=0
+cooldown_ratio=$2
+constant_lr_ratio=$3
+task_id=$4
 batch_size=256
 blr="1.5e-4"
 epochs=300

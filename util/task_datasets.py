@@ -54,13 +54,13 @@ def places2_train():
     )
     
     # Define the subset to include only the first 1 million images
-    subset_size = 1_000_000
-    indices = list(range(subset_size))
+    # subset_size = 1_000_000
+    # indices = list(range(subset_size))
     
-    # Create a subset dataset
-    dataset_subset = Subset(dataset_train, indices)
+    # # Create a subset dataset
+    # dataset_subset = Subset(dataset_train, indices)
     
-    return dataset_subset
+    return dataset_train
 
 
 def places2_val():

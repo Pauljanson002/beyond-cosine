@@ -4,7 +4,7 @@
 JOB_SCRIPT="/lustre/orion/bif151/scratch/pauljanson002/projects/mae/bin/frontier/batch_linprobe.sh"
 ARRAY_SIZE=8 # Number of tasks
 MAX_JOBS=100 # Maximum number of jobs allowed
-WAIT_TIME=10800 # 3 hours in seconds
+WAIT_TIME=7200 # 2 hours in seconds
 
 # Function to get current number of running/pending jobs
 get_job_count() {
@@ -25,11 +25,17 @@ wait_for_slots() {
     done
 }
 
-prefixes=("no_buf_inf_cos" "no_buf_inf_sqrt")
-constant_lr_ratios=("0.25")
+# prefixes=("no_buf_inf_cos")
+# constant_lr_ratios=("0.25" "0.75")
+# cooldown_ratios=("0.3" "0.5")
+# task_ids=(0)
+# checkpoint_ids=(1)
+
+prefixes=("no_buf_inf_cos")
+constant_lr_ratios=("0.75")
 cooldown_ratios=("0.3" "0.5")
-task_ids=(0 1 2)
-checkpoint_ids=(0 1 2)
+task_ids=(0)
+checkpoint_ids=(1)
 
 # Loop through each task_id first
 for task_id in "${task_ids[@]}"; do

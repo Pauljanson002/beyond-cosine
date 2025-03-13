@@ -29,6 +29,9 @@ elif [[ "$orig_prefix" == *"inf_cos"* ]]; then
 elif [[ "$orig_prefix" == *"inf_sqrt"* ]]; then
     echo "Using inverse square root scheduler"
     lr_scheduler="inverse_sqrt_infinite"
+elif [[ "$orig_prefix" == *"random"* ]]; then
+    echo "Using random scheduler"
+    lr_scheduler="random"
 else
     echo $orig_prefix
     echo "Unknown prefix. Exiting."
@@ -81,11 +84,25 @@ echo "Running MAE pretraining script..."
 
 if [ -n "$finetune" ]; then
     echo "Finetuning from checkpoint: $finetune"
+elif [[ "$orig_prefix" == *"random"* ]]; then
+    echo "Random initialization, no finetuning checkpoint needed"
+    finetune="none"
 else
     echo "Unable to find finetune checkpoint. Exiting."
     exit 1
 fi
 
+
+if [ $task_id -eq 0 ]; then
+    nb_classes=1000
+elif [ $task_id -eq 1 ]; then
+    nb_classes=365
+elif [ $task_id -eq 2 ]; then
+    nb_classes=7
+else
+    echo "Invalid task_id. Exiting."
+    exit 1
+fi
 
 if [ -n "$resume" ]; then
     echo "Resuming from checkpoint: $resume"
@@ -98,7 +115,8 @@ if [ -n "$resume" ]; then
         --name=$name \
         --finetune=$finetune \
         --resume=$resume \
-        --num_workers=$SLURM_CPUS_PER_TASK
+        --num_workers=$SLURM_CPUS_PER_TASK \
+        --nb_classes=$nb_classes
 else
     echo "Starting from scratch"
     srun --cpus-per-task=$SLURM_CPUS_PER_TASK python main_linprobe.py \
@@ -109,6 +127,7 @@ else
         --output_dir=$output_dir \
         --name=$name \
         --finetune=$finetune \
-        --num_workers=$SLURM_CPUS_PER_TASK
+        --num_workers=$SLURM_CPUS_PER_TASK \
+        --nb_classes=$nb_classes
 fi
 

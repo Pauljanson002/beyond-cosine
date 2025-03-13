@@ -51,7 +51,7 @@ class ContinualSampler(torch.utils.data.Sampler):
 
     def __len__(self):
         return (
-            len(self.task_samples) * 2 if self.task_id > 0 else len(self.task_samples)
+            len(self.task_samples)
         )
 
 
@@ -100,7 +100,7 @@ class DistributedContinualSampler(torch.utils.data.Sampler):
                     )
                 )
 
-        self.num_samples = math.ceil(len(self.task_samples) / self.num_replicas) * 2
+        self.num_samples = math.ceil(len(self.task_samples) / self.num_replicas)
         self.total_size = self.num_samples
         self.num_task_samples = math.ceil(len(self.task_samples) / self.num_replicas)
         self.num_prev_samples = (

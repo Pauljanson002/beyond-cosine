@@ -40,6 +40,8 @@ def get_task_dataset(task_number,reduction_factor=0.05):
         else:
             if reduction_factor == 0: # No buffer
                 pass
+            elif reduction_factor == 1: # Full buffer
+                loaded_datasets.append(dataset)
             else:
                 reduced_dataset = reduce_dataset(
                     dataset, reduction_factor

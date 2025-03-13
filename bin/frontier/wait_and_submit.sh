@@ -4,7 +4,7 @@
 JOB_SCRIPT="/lustre/orion/bif151/scratch/pauljanson002/projects/mae/bin/frontier/batch.sh"
 ARRAY_SIZE=10 # Number of tasks
 MAX_JOBS=100 # Maximum number of jobs allowed
-WAIT_TIME=10800 # 3 hours in seconds
+WAIT_TIME=8000 # 3 hours in seconds
 
 # Function to get current number of running/pending jobs
 get_job_count() {
@@ -26,10 +26,10 @@ wait_for_slots() {
 }
 
 # prefixes=("no_buf_inf_cos" "no_buf_inf_sqrt" "no_buf_bl2")
-prefixes=("no_buf_inf_cos")
-constant_lr_ratios=("0.25" "0.75")
-cooldown_ratios=("0.3" "0.5")
-task_ids=(0 1)
+prefixes=("full_baseline_bl2")
+constant_lr_ratios=("0.75")
+cooldown_ratios=("0.5")
+task_ids=(2)
 
 # Add this function to track jobs for each experiment combination
 declare -A LAST_JOB_IDS  # Associative array to store last job ID for each experiment/task combo

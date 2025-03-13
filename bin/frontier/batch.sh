@@ -45,6 +45,12 @@ else
 fi
 
 
+# If prefix has full_baseline reduce the reduction factor=1
+if [[ "$prefix" == *"full_baseline"* ]]; then
+    echo "Using full baseline"
+    reduction_factor=1
+fi
+
 
 model="mae_vit_B16"  # Replace with the actual model name variable if available
 
@@ -99,7 +105,7 @@ if [ -n "$resume" ]; then
         --name=$name \
         --resume=$resume
 else
-    if [ $task_id -eq 0 ]; then
+    if [ $task_id -eq 0 ] || [[ "$prefix" == *"full_baseline"* ]]; then
         echo "Starting from scratch"
         srun --cpus-per-task=$SLURM_CPUS_PER_TASK python main_pretrain.py \
             --epochs=$epochs \

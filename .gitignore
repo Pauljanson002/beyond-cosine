@@ -5,3 +5,4 @@ env
 core
 wandb
 archive
+output_dir_after_submission
