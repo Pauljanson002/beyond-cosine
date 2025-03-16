@@ -2,7 +2,12 @@ import torch
 from torch.utils.data import ConcatDataset, Subset
 from torchvision import datasets, transforms
 import random
-from util.task_datasets import imagenet_train, imagenet_val,cifar10_train,places2_train,places2_val,firerisk_train,firerisk_val
+from util.task_datasets import (imagenet_train, imagenet_val, 
+                                cifar10_train, 
+                                places2_train, places2_val, 
+                                firerisk_train, firerisk_val,
+                                mri_train, mri_val)
+                                
 from typing import Dict, Tuple, Union
 
 def reduce_dataset(dataset, reduction_factor):
@@ -23,6 +28,7 @@ def get_task_dataset(task_number,reduction_factor=0.05):
         imagenet_train,
         places2_train,
         firerisk_train,
+        mri_train,
     ]
 
     if task_number < 0 or task_number >= len(dataset_classes):
@@ -32,19 +38,22 @@ def get_task_dataset(task_number,reduction_factor=0.05):
 
     loaded_datasets = []
 
+    def get_dataset(i):
+        return dataset_classes[i]()
+
+
     for i in range(task_number + 1):
-        dataset = dataset_classes[i]()
 
         if i == task_number:
-            loaded_datasets.append(dataset)  # Keep the main task dataset at full size
+            loaded_datasets.append(get_dataset(i))  # Keep the main task dataset at full size
         else:
             if reduction_factor == 0: # No buffer
                 pass
             elif reduction_factor == 1: # Full buffer
-                loaded_datasets.append(dataset)
+                loaded_datasets.append(get_dataset(i))
             else:
                 reduced_dataset = reduce_dataset(
-                    dataset, reduction_factor
+                    get_dataset(i), reduction_factor
                 )  # Reduce previous datasets to 5%
                 loaded_datasets.append(reduced_dataset)
 
@@ -69,6 +78,8 @@ def get_finetune_dataset(task_number: int) -> Union[Tuple[datasets.ImageFolder, 
         return places2_train(), places2_val()
     elif task_number == 2:
         return firerisk_train(), firerisk_val()
+    elif task_number == 3:
+        return mri_train(), mri_val()
     else:
         raise ValueError(f"Task number {task_number} is not supported")
 
