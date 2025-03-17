@@ -26,10 +26,10 @@ wait_for_slots() {
 }
 
 # prefixes=("no_buf_inf_cos" "no_buf_inf_sqrt" "no_buf_bl2")
-prefixes=("full_baseline_bl2")
-constant_lr_ratios=("0.75")
-cooldown_ratios=("0.5")
-task_ids=(2)
+prefixes=("buf_inf_cos" "buf_bl2")
+constant_lr_ratios=("0.75" "0.25")
+cooldown_ratios=("0.3" "0.6")
+task_ids=(0 1 2)
 
 # Add this function to track jobs for each experiment combination
 declare -A LAST_JOB_IDS  # Associative array to store last job ID for each experiment/task combo

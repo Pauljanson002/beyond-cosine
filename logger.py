@@ -64,7 +64,7 @@ class Logger(metaclass=SingletonType):
             resume="must" if wandb_id else None,
             id=wandb_id,
             tags=tags,
-            group=tags[0] if tags else None,
+            group=experiment_name,
         )
 
         # Save the wandb ID for future resumption
