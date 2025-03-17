@@ -218,7 +218,7 @@ def main(args):
     # dataset_train = datasets.ImageFolder(
     #     os.path.join(args.data_path, "train"), transform=transform_train
     # )
-    dataset_train = get_task_dataset(args.task_id,args.reduction_factor)
+    dataset_train = get_task_dataset(args.task_id, args.reduction_factor)
     # if global_rank == 0:
     #     print(dataset_train)
 
