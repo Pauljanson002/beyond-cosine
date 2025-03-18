@@ -218,6 +218,7 @@ def main(args):
     # dataset_train = datasets.ImageFolder(
     #     os.path.join(args.data_path, "train"), transform=transform_train
     # )
+    
     dataset_train = get_task_dataset(args.task_id, args.reduction_factor)
     # if global_rank == 0:
     #     print(dataset_train)
@@ -254,6 +255,15 @@ def main(args):
     else:
         log_writer = None
 
+    
+    def collate_fn(batch):
+        """Custom collate function that returns only the images with dummy labels."""
+        images = torch.stack([item[0] for item in batch])
+        # Create dummy labels (zeros)
+        dummy_labels = torch.zeros(len(batch))
+        return images, dummy_labels
+
+    # Data loader with custom collate function
     data_loader_train = torch.utils.data.DataLoader(
         dataset_train,
         sampler=sampler_train,
@@ -261,6 +271,7 @@ def main(args):
         num_workers=args.num_workers,
         pin_memory=args.pin_mem,
         drop_last=True,
+        collate_fn=collate_fn,
     )
     
     print("Data_loader_train = %s" % len(data_loader_train))
