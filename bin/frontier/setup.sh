@@ -1,3 +1,5 @@
+#! /bin/bash
+
 ROCM_VERSION=6.1.3
 module reset
 module load rocm/$ROCM_VERSION
@@ -21,7 +23,7 @@ mkdir /tmp/paul_miopen_db_path
 export MIOPEN_USER_DB_PATH=/tmp/paul_miopen_db_path
 export MIOPEN_DISABLE_CACHE=1
 export MIOPEN_CACHE_DIR=/tmp/paul_mpi_cache
-export PATH=/ccs/home/pauljanson002/.local/23.11.0-0/bin:$PATH
 
-source /sw/frontier/miniforge3/23.11.0-0/etc/profile.d/conda.sh
-conda activate ./env
+
+(source env/bin/activate)
+export PATH=/ccs/home/pauljanson002/.local/23.11.0-0/bin:$PATH

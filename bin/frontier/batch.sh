@@ -5,15 +5,15 @@
 #SBATCH -e /lustre/orion/bif151/scratch/pauljanson002/slurm/%j.err
 #SBATCH -t 2:00:00
 #SBATCH -p batch
-#SBATCH -N 4
+#SBATCH -N 8
 #SBATCH --cpus-per-task 7
-#SBATCH --ntasks 32
+#SBATCH --ntasks 64
 #SBATCH --mail-type FAIL 
 #SBATCH --mail-user pauljanson002@gmail.com
 #SBATCH --signal=SIGUSR1@900 
 
 # Exit immediately if a command exits with a non-zero status
-set -e
+# set -e
 source /lustre/orion/bif151/scratch/pauljanson002/projects/mae/bin/frontier/setup.sh
 export DATA_PATH="/lustre/orion/bif151/scratch/pauljanson002/data/" 
 # export DATA_PATH="/home/${USER}/data/imagenette2"
@@ -58,7 +58,7 @@ model="mae_vit_B16"  # Replace with the actual model name variable if available
 cooldown_ratio=$2
 constant_lr_ratio=$3
 task_id=$4
-batch_size=128
+batch_size=64
 blr="1.5e-4"
 epochs=300
 

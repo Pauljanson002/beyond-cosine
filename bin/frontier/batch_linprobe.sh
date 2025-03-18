@@ -5,9 +5,9 @@
 #SBATCH -e /lustre/orion/bif151/scratch/pauljanson002/slurm/%j.err
 #SBATCH -t 2:00:00
 #SBATCH -p batch
-#SBATCH -N 2
+#SBATCH -N 4
 #SBATCH --cpus-per-task 7
-#SBATCH --ntasks 16
+#SBATCH --ntasks 32
 #SBATCH --mail-type FAIL 
 #SBATCH --mail-user pauljanson002@gmail.com
 #SBATCH --signal=SIGUSR1@900 
@@ -45,8 +45,8 @@ prefix="${orig_prefix}_linprobe"
 model="mae_vit_B16" # Replace with the actual model name variable if available
 finetune_model="vit_base_patch16"
 
-orig_batch_size=256
-batch_size=256
+orig_batch_size=64
+batch_size=512
 blr=0.1
 orig_blr="1.5e-4"
 epochs=90
@@ -73,7 +73,7 @@ export MASTER_PORT=29400
 
 export NCCL_BLOCKING_WAIT=1
 export NCCL_ASYNC_ERROR_HANDLING=1
-export NCCL_TIMEOUT=1000
+export NCCL_TIMEOUT=600000
 
 echo "Master node IP: $MASTER_ADDR"
 echo "Master port: $MASTER_PORT"

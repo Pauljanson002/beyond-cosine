@@ -34,8 +34,8 @@ wait_for_slots() {
 prefixes=("no_buf_inf_cos")
 constant_lr_ratios=("0.75")
 cooldown_ratios=("0.3" "0.5")
-task_ids=(0)
-checkpoint_ids=(1)
+task_ids=(0 1 2)
+checkpoint_ids=(0 1 2)
 
 # Loop through each task_id first
 for task_id in "${task_ids[@]}"; do
