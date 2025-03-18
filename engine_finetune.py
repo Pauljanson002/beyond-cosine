@@ -103,8 +103,13 @@ def train_one_epoch(model: torch.nn.Module, criterion: torch.nn.Module,
 
 
 @torch.no_grad()
-def evaluate(data_loader, model, device):
-    criterion = torch.nn.CrossEntropyLoss()
+def evaluate(data_loader, model, device,args):
+    if args.task_id == 3:
+        # For MRI task, we need to use BCE loss
+        criterion = torch.nn.BCEWithLogitsLoss()
+    else:
+        # For other tasks, we use CrossEntropy loss
+        criterion = torch.nn.CrossEntropyLoss()
 
     metric_logger = misc.MetricLogger(delimiter="  ")
     header = 'Test:'
@@ -123,7 +128,13 @@ def evaluate(data_loader, model, device):
             output = model(images)
             loss = criterion(output, target)
 
-        acc1, acc5 = accuracy(output, target, topk=(1, 5))
+        if args.task_id == 3:
+            probs = torch.sigmoid(output)
+            preds = (probs > 0.5).float()
+            acc1 = (preds == target).float().mean()
+            acc5 = acc1
+        else:
+            acc1, acc5 = accuracy(output, target, topk=(1, 5))
 
         batch_size = images.shape[0]
         metric_logger.update(loss=loss.item())
