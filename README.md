@@ -147,7 +147,7 @@ Expected structure:
 - Task 0 (ImageNet): `$DATA_PATH/imagenet/train`, `$DATA_PATH/imagenet/val`
 - Task 1 (Places365): `$DATA_PATH/places365/train`, `$DATA_PATH/places365/val`
 - Task 2 (FireRisk): Loaded via HuggingFace datasets (`varun-v-rao/FireRisk`)
-- Task 3 (MRI): `/lustre/orion/bif151/world-shared/mri_data_isaac_nafi/`
+- Task 3 (MRI): `internal`
 
 ## Key Parameters
 
