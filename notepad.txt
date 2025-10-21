@@ -1,1 +1,0 @@
-94k gradient descent steps as budget 
